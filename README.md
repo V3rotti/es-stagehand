@@ -12,7 +12,7 @@ An unofficial add-on for [Exalted Scenes](https://foundryvtt.com/packages/exalte
 - **Points of interest.** Click a spot on the scene picture and give it a short label. It stays secret until the GM reveals it in the list in the sidebar.
 - **Conditions.** A symbol above the head shows conditions such as poisoned, frightened, contaminated or below half hit points. With JB2A and Sequencer installed, most symbols are animated.
 - **To battle.** Opens the linked battlemap and shows the players a short description. The scene waits underneath and comes back exactly as it was.
-- **Night picture.** Choose a second picture in the scene editor of Exalted Scenes. The scene then gets a Night button that switches to it and keeps the cast in place.
+- **Alternate picture.** Choose a second picture in the scene editor of Exalted Scenes, for example the same place at night. The sidebar then gets a button that switches to it and keeps the cast in place. Each scene remembers which picture it shows.
 - **Atmosphere.** Opens the atmosphere of the live scene from the sidebar. Saving applies it at once and keeps it with the scene.
 - **Shop button.** A character whose linked actor is the merchant of a [Stockpile](https://foundryvtt.com/packages/the-stockpile) shop gets a shop button. Players only see it while the shop is open.
 - **Speaking highlight.** Characters glow while their player talks on Discord, and can switch to a speaking pose.

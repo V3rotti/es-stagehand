@@ -3,7 +3,7 @@ import { applyStageClasses, registerSettings } from "./settings.mjs";
 import { attachDesk } from "./desk.mjs";
 import { initPanel, refreshPanel } from "./panel.mjs";
 import { initBattle } from "./battle.mjs";
-import { applyNight, initNight } from "./night.mjs";
+import { applyAlternate, initAlternate } from "./alternate.mjs";
 import { applyParty } from "./party.mjs";
 import { decoratePoints, refreshPoints } from "./points.mjs";
 import { decoratePortraits, initPortraits } from "./portraits.mjs";
@@ -20,7 +20,7 @@ Hooks.once("ready", () => {
   initPortraits();
   initStatus();
   initBattle();
-  initNight();
+  initAlternate();
   initPanel();
   window.addEventListener("resize", refreshPoints);
   watchStage();
@@ -43,7 +43,7 @@ function watchStage() {
     const view = document.querySelector(PLAYER_VIEW);
     if ( !view ) return refreshPanel();
     const steps = [
-      decorateShops, applyParty, decoratePortraits, applyNight, decoratePoints, applyStatus, applySpeaking, refreshPanel
+      decorateShops, applyParty, decoratePortraits, applyAlternate, decoratePoints, applyStatus, applySpeaking, refreshPanel
     ];
     for ( const run of steps ) {
       try {

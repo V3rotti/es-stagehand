@@ -33,7 +33,7 @@ window.game={modules:{get:i=>i==='exalted-scenes'?{active:true,api}:null},user:{
 window.ChatMessage={create:async d=>calls.push(d)}; const tab={id:"exalted-scenes-sidebar-panel",element:document.getElementById("tab")};
 window.ui={es:tab,notifications:{warn(){},error(){}}}; window.store=store;
 window.Hooks={once:(n,f)=>(hooks[n]??=[]).push(f),on:(n,f)=>(hooks[n]??=[]).push(f),callAll:(n,...a)=>hooks[n]?.forEach(f=>f(...a)),call:(n,...a)=>hooks[n]?.forEach(f=>f(...a))};
-</script><script type=module>import '/scripts/main.mjs'; Hooks.call('init'); store.night=false; Hooks.call('ready'); window.ok=true</script>`;
+</script><script type=module>import '/scripts/main.mjs'; Hooks.call('init'); Hooks.call('ready'); window.ok=true</script>`;
 
 (async () => {
   const server = http.createServer((req, res) => {
@@ -117,8 +117,8 @@ window.Hooks={once:(n,f)=>(hooks[n]??=[]).push(f),on:(n,f)=>(hooks[n]??=[]).push
   assert.deepEqual(await symbols("b"), []);
   assert.match(await page.locator("[data-id=d] .es-pv-hero-visual").evaluate(e => getComputedStyle(e).filter), /grayscale\(1\)/);
 
-  // Night: the button only exists for a scene with a night picture, which is chosen in the scene editor.
-  assert.equal(await tool("Night").count(), 0);
+  // Alternate picture: the button only exists for a scene with one, which is chosen in the scene editor.
+  assert.equal(await tool("Alternate").count(), 0);
   await page.evaluate(() => {
     const element = document.createElement("form");
     element.id = "editor";
@@ -128,23 +128,26 @@ window.Hooks={once:(n,f)=>(hooks[n]??=[]).push(f),on:(n,f)=>(hooks[n]??=[]).push
     Hooks.call("renderApplicationV2", { sceneId: "day", element });
   });
   const night = `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>`;
-  await page.locator(".esh-night-field input").fill(night);
-  await page.locator(".esh-night-field input").blur();
+  await page.locator(".esh-alternate-field input").fill(night);
+  await page.locator(".esh-alternate-field input").blur();
   assert.equal(await page.evaluate("store.sceneLinks.day"), undefined, "nothing is saved before the scene is");
   await page.locator("[data-action=save]").click();
-  await page.waitForFunction("store.sceneLinks.day?.night");
+  await page.waitForFunction("store.sceneLinks.day?.alternate");
   await page.evaluate("document.querySelector('#editor').remove()");
-  await tool("Night").click();
-  await page.waitForSelector(".esh-night");
-  assert.equal(await page.locator(".esh-night").getAttribute("src"), night);
-  await tool("Night").click();
-  await page.waitForSelector(".esh-night", { state: "detached" });
-  await page.evaluate("game.settings.set('', 'sceneLinks', { day: { night: 'nite' } })");
-  await page.waitForTimeout(50);
-  assert.equal(await tool("Night").count(), 1, "a linked scene from v1.2 still works");
+  await tool("Alternate").click();
+  await page.waitForSelector(".esh-alternate");
+  assert.equal(await page.locator(".esh-alternate").getAttribute("src"), night);
+  await tool("Alternate").click();
+  await page.waitForSelector(".esh-alternate", { state: "detached" });
+  await page.evaluate("game.settings.set('', 'sceneLinks', { day: { night: 'nite', showAlternate: true } })");
+  await page.waitForSelector(".esh-alternate");
+  assert.equal(await tool("Alternate").count(), 1, "a linked scene from v1.2 still works");
   await page.evaluate("answer = { battle: 'map', text: 'The road is narrow.' }");
   await tool("Links").click();
   await page.waitForFunction("store.sceneLinks.day.battle === 'map' && store.sceneLinks.day.night === 'nite'");
+
+  await page.evaluate("game.settings.set('', 'statusLooks', 'off')");
+  assert.equal(await page.locator(".esh-status").count(), 0, "condition symbols can be turned off");
 
   // To battle and back. The covered stage has no size, and redraws there must not move the portraits.
   await page.evaluate(() => {

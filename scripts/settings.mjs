@@ -1,7 +1,7 @@
 import { ID } from "./constants.mjs";
 import { refreshPanel } from "./panel.mjs";
 import { onBattleChange } from "./battle.mjs";
-import { refreshNight } from "./night.mjs";
+import { refreshAlternate } from "./alternate.mjs";
 import { applyParty } from "./party.mjs";
 import { refreshPoints } from "./points.mjs";
 import { loadPlacements } from "./portraits.mjs";
@@ -70,8 +70,7 @@ export function registerSettings() {
   addState("absent", new ArrayField(new StringField()), refreshParty);
   addState("partyShifts", new ObjectField(), refreshParty);
   addState("points", new ObjectField(), refreshPoints);
-  addState("sceneLinks", new ObjectField(), refreshNight);
-  addState("night", new BooleanField(), refreshNight);
+  addState("sceneLinks", new ObjectField(), refreshAlternate);
   addState("battle", new ObjectField(), onBattleChange);
   add("deskLayout", { scope: "client", config: false, type: new ObjectField() });
 

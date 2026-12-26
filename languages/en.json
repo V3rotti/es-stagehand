@@ -37,8 +37,8 @@
         "Hint": "The name of the pose or emotion to show while a character talks. It only replaces the neutral pose. Leave empty to turn it off."
       },
       "statusLooks": {
-        "Name": "Show conditions on characters",
-        "Hint": "A symbol above the head shows conditions such as poisoned, frightened, contaminated or below half hit points. The animated symbols come from JB2A.",
+        "Name": "Condition symbols",
+        "Hint": "Symbols above the head show conditions such as poisoned, frightened, contaminated or below half hit points. Choose Off to turn this off completely. The animated symbols come from JB2A.",
         "Off": "Off",
         "Party": "Player characters only",
         "All": "All characters with a linked actor"
@@ -88,22 +88,22 @@
       "PartyAbsent": "Who's here tonight ({count} away)",
       "Scene": "Scene on stage",
       "NoScene": "The tools for a scene appear here while it is live or in the preview.",
-      "Night": "Night",
       "Battle": "To battle",
       "Back": "Back to the scene",
       "Links": "Battle setup",
       "Points": "Edit points of interest",
       "PointsDone": "Finish editing",
       "PointsHint": "Click the picture to add a point, or drag a point to move it.",
-      "Atmosphere": "Atmosphere"
+      "Atmosphere": "Atmosphere",
+      "Alternate": "Alternate picture"
     },
-    "Night": {
-      "Picture": "Night Picture",
-      "None": "No night picture",
-      "Hint": "Stagehand: the Night button in the sidebar switches to this picture.",
-      "SaveFirst": "Stagehand: save the new scene first, then add its night picture.",
+    "Alternate": {
+      "Picture": "Alternate Picture",
+      "None": "No alternate picture",
+      "Hint": "Stagehand: for example the same place at night or after a fire. A button in the sidebar switches to it.",
+      "SaveFirst": "Stagehand: save the new scene first, then add its alternate picture.",
       "Browse": "Choose a picture or video",
-      "Clear": "Remove the night picture"
+      "Clear": "Remove the alternate picture"
     }
   }
 }

@@ -12,7 +12,7 @@ export const stockpile = () => {
 };
 
 export const setting = key => game.settings.get(ID, key);
-/** What the GM set up for a scene: { night: path of the night picture, battle: foundrySceneId, text }. */
+/** What the GM set up for a scene: { alternate: path, showAlternate, battle: foundrySceneId, text }. */
 export const readLinks = sceneId => setting("sceneLinks")[sceneId] ?? {};
 
 export function saveLinks(sceneId, data) {
