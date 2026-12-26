@@ -11,20 +11,21 @@ body{margin:0} #exalted-scenes-player-view{position:fixed;inset:0}
 .es-pv-hero-visual{position:relative;display:flex;align-items:flex-end;justify-content:center}
 .es-pv-hero-sprite{display:block;height:65vh;width:auto;transform:scale(var(--char-scale,1));transform-origin:center bottom}
 .es-pv-cast{position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-start} .es-pv-character{position:relative} .es-pv-portrait{width:80px;height:110px;background:gold}
+.es-player-view{position:absolute;inset:0}
 .es-hero-toolbar{position:absolute;width:383px;height:49px;transform:translateX(-50%)}
 .es-pv-character--hero>.es-hero-toolbar:popover-open{position:fixed;top:auto;right:auto;left:anchor(center);bottom:calc(anchor(bottom) + 52px);margin:0}
 .es-pv-portrait-actions{position:absolute;left:50%;inset-block-start:0;opacity:0;pointer-events:none}
 #exalted-scenes-directing-desk{position:fixed;inset:0;container:es-directing-desk/inline-size;display:none}
 .ec-workspace{display:grid;grid-template-columns:minmax(0,1fr) 196px 350px;height:600px}
 </style><div id=exalted-scenes-directing-desk class="exalted-scenes es-directing-desk"><main class=ec-workspace><section></section><section class=ec-characters></section><aside></aside></main></div>
-<div id=exalted-scenes-player-view></div>
+<div id=exalted-scenes-player-view><div class=es-player-view></div></div>
 <script>
 const store={}, hooks={}; window.calls=[];
 class Field{constructor(o){this.initial=o?.initial??{}}}
-window.foundry={utils:{deepClone:o=>structuredClone(o)},data:{fields:{BooleanField:Field,ColorField:Field,NumberField:Field,ObjectField:Field,StringField:Field}},applications:{instances:new Map(),api:{ApplicationV2:class{}}}};
+window.foundry={utils:{debounce:f=>f,randomID:()=>"p1",deepClone:o=>structuredClone(o)},data:{fields:{ArrayField:class{constructor(){this.initial=[]}},BooleanField:Field,ColorField:Field,NumberField:Field,ObjectField:Field,StringField:Field}},applications:{instances:new Map(),api:{ApplicationV2:class{},DialogV2:{prompt:async o=>{calls.push(o);return dialogAnswer},wait:async o=>dialogAnswer}}}};
 const chars={eren:{id:'eren',actorId:'A1',states:{}},mada:{id:'mada',actorId:'A2',heroStates:{'base-neutral':{img:"${px("red")}",label:'Neutral'},'base-speaking':{img:"${px("lime")}",label:'Speaking'}}}};
 const mods={'exalted-scenes':{active:true,api:{characters:{get:i=>chars[i],getAll:()=>Object.values(chars)},broadcast:{getActiveSceneId:()=>'scene1'}}},'the-stockpile':{active:true,api:{shopsForActor:a=>a.id==='A1'?[{id:'s',open:false}]:[],openShopForActor:async a=>calls.push(a.id)}}};
-window.game={modules:{get:i=>mods[i]},user:{isGM:true},actors:{get:id=>({id})},i18n:{format:k=>k},socket:{on(){},emit:(c,d)=>calls.push(d)},
+window.game={modules:{get:i=>mods[i]},user:{isGM:true,isActiveGM:true},actors:{get:id=>({id})},i18n:{format:k=>k},socket:{on(){},emit:(c,d)=>calls.push(d)},
  settings:{settings:new Map(),register:(m,k,d)=>store[k]??=d.type.initial,registerMenu(){},get:(m,k)=>store[k],set:async(m,k,v)=>{store[k]=v}}};
 window.ui={notifications:{error(){}}}; window.store=store;
 window.Hooks={once:(n,f)=>(hooks[n]??=[]).push(f),on:(n,f)=>(hooks[n]??=[]).push(f),call:(n,...a)=>hooks[n]?.forEach(f=>f(...a))};
@@ -49,7 +50,7 @@ window.Hooks={once:(n,f)=>(hooks[n]??=[]).push(f),on:(n,f)=>(hooks[n]??=[]).push
   // Characters appear after the module is ready, as they do when a scene goes live.
   await page.evaluate(src => {
     const hero = (id, x) => `<div class="es-pv-character es-pv-character--hero" data-id="${id}" style="--char-x:${x}%;--char-scale:.3"><div class=es-pv-hero-visual><img class=es-pv-hero-sprite src="${src}"></div><div class=es-hero-toolbar popover=manual>bar</div><div class=es-pv-portrait-actions></div></div>`;
-    document.querySelector("#exalted-scenes-player-view").innerHTML = hero("eren", 30) + hero("mada", 60);
+    document.querySelector(".es-player-view").innerHTML = hero("eren", 30) + hero("mada", 60);
   }, px("red"));
   await page.waitForSelector(".esh-shop-button", { state: "attached" });
   const box = await page.locator("[data-id=mada]").boundingBox();
@@ -70,7 +71,7 @@ window.Hooks={once:(n,f)=>(hooks[n]??=[]).push(f),on:(n,f)=>(hooks[n]??=[]).push
   // Portraits: bigger by default, movable, resizable and hideable. The redraw keeps the placement.
   const draw = () => page.evaluate(() => {
     document.querySelector(".es-pv-cast")?.remove();
-    document.querySelector("#exalted-scenes-player-view").insertAdjacentHTML("beforeend", `<div class=es-pv-cast data-preset=top-center><div class=es-pv-character data-id=npc onclick="calls.push('emotion')"><div class=es-pv-portrait></div></div></div>`);
+    document.querySelector(".es-player-view").insertAdjacentHTML("beforeend", `<div class=es-pv-cast data-preset=top-center><div class=es-pv-character data-id=npc onclick="calls.push('emotion')"><div class=es-pv-portrait></div></div></div>`);
   });
   await draw();
   const npc = page.locator("[data-id=npc]");
