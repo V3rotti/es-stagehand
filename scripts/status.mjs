@@ -11,7 +11,7 @@ const STRONG = [
 /** The first two that apply are combined, so that a character never turns into a mess of colors. */
 const LIGHT = [
   ["burning", "sepia(0.4) saturate(1.9) hue-rotate(-15deg)"],
-  ["poisoned", "sepia(0.4) saturate(1.4) hue-rotate(50deg)"],
+  ["poisoned", "sepia(0.25) saturate(1.2) hue-rotate(35deg)"],
   ["contaminated", "drop-shadow(0 0 10px #a35cff) saturate(1.15)"],
   ["charmed", "sepia(0.3) saturate(1.5) hue-rotate(280deg)"],
   ["frightened", "saturate(0.4) brightness(1.1)"],
