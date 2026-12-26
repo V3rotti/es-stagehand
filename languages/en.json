@@ -49,7 +49,7 @@
       "Open": "Link Players",
       "Hint": "Choose which character lights up for which Discord user.",
       "Connected": "Pick a character for each person in the voice channel.",
-      "Waiting": "Nobody is visible yet. Open the Discord StreamKit page of your voice channel with the browser extension installed, or enter a Discord user ID by hand.",
+      "Waiting": "Nobody is visible yet. Join the voice channel, and open its Discord StreamKit page once with the browser extension installed. You can also enter a Discord user ID by hand.",
       "Add": "Add by ID",
       "UserId": "Discord user ID",
       "None": "No character",

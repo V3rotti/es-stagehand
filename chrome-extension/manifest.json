@@ -2,14 +2,19 @@
   "manifest_version": 3,
   "name": "Stagehand Discord Link",
   "description": "Tells your Foundry tab who is speaking in your Discord voice channel, using Discord's StreamKit overlay page.",
-  "version": "0.2.0",
+  "version": "0.3.0",
+  "permissions": ["declarativeNetRequestWithHostAccess", "storage"],
   "host_permissions": [
+    "https://streamkit.discord.com/*",
     "https://*.forge-vtt.com/*",
     "http://localhost/*"
   ],
   "background": { "service_worker": "background.js" },
+  "declarative_net_request": {
+    "rule_resources": [{ "id": "frame", "enabled": true, "path": "rules.json" }]
+  },
   "content_scripts": [
-    { "matches": ["https://streamkit.discord.com/overlay/voice/*"], "js": ["streamkit.js"] },
+    { "matches": ["https://streamkit.discord.com/overlay/voice/*"], "js": ["streamkit.js"], "all_frames": true },
     { "matches": ["https://*.forge-vtt.com/*", "http://localhost/*"], "js": ["foundry.js"] }
   ]
 }
