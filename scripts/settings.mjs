@@ -1,6 +1,7 @@
 import { ID } from "./constants.mjs";
 import { refreshPanel } from "./panel.mjs";
-import { onBattleChange, refreshNight } from "./links.mjs";
+import { onBattleChange } from "./battle.mjs";
+import { refreshAlternate } from "./alternate.mjs";
 import { applyParty } from "./party.mjs";
 import { refreshPoints } from "./points.mjs";
 import { loadPlacements } from "./portraits.mjs";
@@ -21,7 +22,7 @@ export function registerSettings() {
   add("fitSprites", { scope: "world", type: new BooleanField({ initial: true }), onChange: applyStageClasses });
   add("portraitSize", {
     scope: "world",
-    type: new NumberField({ initial: 1.6, min: 0.5, max: 4, step: 0.1, nullable: false }),
+    type: new NumberField({ initial: 2.4, min: 0.5, max: 4, step: 0.1, nullable: false }),
     range: { min: 0.5, max: 4, step: 0.1 },
     onChange: applyStageClasses
   });
@@ -69,8 +70,7 @@ export function registerSettings() {
   addState("absent", new ArrayField(new StringField()), refreshParty);
   addState("partyShifts", new ObjectField(), refreshParty);
   addState("points", new ObjectField(), refreshPoints);
-  addState("sceneLinks", new ObjectField(), refreshNight);
-  addState("night", new BooleanField(), refreshNight);
+  addState("sceneLinks", new ObjectField(), refreshAlternate);
   addState("battle", new ObjectField(), onBattleChange);
   add("deskLayout", { scope: "client", config: false, type: new ObjectField() });
 

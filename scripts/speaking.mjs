@@ -4,8 +4,11 @@ const SOCKET = `module.${ID}`;
 const MESSAGE_SOURCE = "es-stagehand-discord";
 /** Keep the highlight through the short gaps between words. */
 const HOLD_MS = 400;
-/** The extension reports at least every 5 seconds. Without news the highlight is cleared. */
-const STALE_MS = 15_000;
+/**
+ * Without news the highlight is cleared. The extension reports every 5 seconds, but Chrome slows a
+ * hidden StreamKit tab down to once a minute.
+ */
+const STALE_MS = 75_000;
 const RESTING = /(^|[-_ ])(neutral|normal)$/i;
 
 /** Discord users seen in the voice channel: id => name. Only filled for the GM. */

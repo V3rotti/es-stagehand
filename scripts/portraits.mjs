@@ -2,7 +2,7 @@ import { ID, PLAYER_VIEW, setting, t } from "./constants.mjs";
 import { characterSelector, currentSceneId, getView, trackDrag, writeRules } from "./stage.mjs";
 
 const PORTRAITS = ".es-pv-character[data-id]:not(.es-pv-character--hero)";
-const SCALE = { min: 0.5, max: 6, step: 1.15 };
+const SCALE = { min: 0.5, max: 6, step: 1.15, wheel: 1.06 };
 const SAVE_DELAY = 300;
 
 /**
@@ -94,10 +94,7 @@ function addTools(element) {
   const view = element.closest(PLAYER_VIEW);
   const id = element.dataset.id;
   const placement = () => placements[currentSceneId(view)]?.[id] ?? {};
-  const resize = factor => {
-    const scale = (placement().scale ?? setting("portraitSize")) * factor;
-    change(view, id, { scale: Math.round(Math.min(SCALE.max, Math.max(SCALE.min, scale)) * 100) / 100 });
-  };
+  const resize = factor => resizePortrait(view, id, factor);
 
   const tools = document.createElement("div");
   tools.className = "esh-portrait-tools";
@@ -126,6 +123,18 @@ function addTools(element) {
   if ( element.dataset.eshDraggable ) return;
   element.dataset.eshDraggable = "true";
   element.addEventListener("pointerdown", event => startDrag(event, view, element));
+  element.addEventListener("wheel", event => {
+    if ( isFreeform(element) || !event.deltaY ) return;
+    event.preventDefault();
+    event.stopPropagation();
+    resizePortrait(view, id, event.deltaY < 0 ? SCALE.wheel : 1 / SCALE.wheel);
+  }, { passive: false });
+}
+
+function resizePortrait(view, id, factor) {
+  const current = placements[currentSceneId(view)]?.[id]?.scale ?? setting("portraitSize");
+  const scale = Math.min(SCALE.max, Math.max(SCALE.min, current * factor));
+  change(view, id, { scale: Math.round(scale * 100) / 100 });
 }
 
 function startDrag(event, view, element) {

@@ -7,16 +7,17 @@ An unofficial add-on for [Exalted Scenes](https://foundryvtt.com/packages/exalte
 - **Resizable Directing Desk.** Drag the lines between Scenes, Characters and Controls. Double-click a line to reset it. Each browser remembers its own layout.
 - **Control buttons at the character.** Brings the drag, scale and flip buttons back from the top left corner.
 - **Sprite-sized characters.** The clickable area of a half sprite follows the size of the sprite.
-- **Movable portraits.** In a live scene or a preview, the GM drags portraits anywhere, resizes them and hides them from the players. Half-body sprites stay at the bottom. The placement is saved for each scene. Free composition keeps the controls of Exalted Scenes, and only gets the hide button.
+- **Movable portraits.** In a live scene or a preview, the GM drags portraits anywhere, resizes them with the mouse wheel and hides them from the players. Half-body sprites stay at the bottom. The placement is saved for each scene. Free composition keeps the controls of Exalted Scenes, and only gets the hide button.
 - **Who's here tonight.** Untick absent characters once, and they are left out of every scene. The remaining half-body sprites close the gaps.
 - **Points of interest.** Click a spot on the scene picture and give it a short label. It stays secret until the GM reveals it in the list in the sidebar.
-- **Conditions.** A light filter shows conditions such as poisoned, frightened, unconscious, contaminated or below half hit points.
+- **Conditions.** A symbol above the head shows conditions such as poisoned, frightened, contaminated or below half hit points. With JB2A and Sequencer installed, most symbols are animated.
 - **To battle.** Opens the linked battlemap and shows the players a short description. The scene waits underneath and comes back exactly as it was.
-- **Day and night.** Shows a linked night picture with the same cast, or darkens the picture.
+- **Alternate picture.** Choose a second picture in the scene editor of Exalted Scenes, for example the same place at night. The sidebar then gets a button that switches to it and keeps the cast in place. Each scene remembers which picture it shows.
+- **Atmosphere.** Opens the atmosphere of the live scene from the sidebar. Saving applies it at once and keeps it with the scene.
 - **Shop button.** A character whose linked actor is the merchant of a [Stockpile](https://foundryvtt.com/packages/the-stockpile) shop gets a shop button. Players only see it while the shop is open.
 - **Speaking highlight.** Characters glow while their player talks on Discord, and can switch to a speaking pose.
 
-The GM finds these tools at the end of the Exalted Scenes sidebar tab, so nothing is added to the canvas. The **Links** button sets the night picture, the battlemap and the description of a scene.
+The GM finds these tools at the end of the Exalted Scenes sidebar tab, so nothing is added to the canvas. The **Battle setup** button sets the battlemap and the description of a scene.
 
 Most features can be turned off in the module settings.
 

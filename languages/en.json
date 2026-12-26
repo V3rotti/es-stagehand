@@ -18,7 +18,7 @@
       },
       "portraitSize": {
         "Name": "Portrait size",
-        "Hint": "How big portraits are by default, compared with the size set in Exalted Scenes. Free composition is not affected."
+        "Hint": "How big portraits are by default, compared with the size set in Exalted Scenes. Free composition is not affected. Turn the mouse wheel over a portrait to resize only that one."
       },
       "shopButton": {
         "Name": "Shop button on characters",
@@ -37,8 +37,8 @@
         "Hint": "The name of the pose or emotion to show while a character talks. It only replaces the neutral pose. Leave empty to turn it off."
       },
       "statusLooks": {
-        "Name": "Show conditions on characters",
-        "Hint": "A light filter shows conditions such as poisoned, frightened, unconscious or below half hit points.",
+        "Name": "Condition symbols",
+        "Hint": "Symbols above the head show conditions such as poisoned, frightened, contaminated or below half hit points. Choose Off to turn this off completely. The animated symbols come from JB2A.",
         "Off": "Off",
         "Party": "Player characters only",
         "All": "All characters with a linked actor"
@@ -76,10 +76,7 @@
       "Edit": "Rename or delete"
     },
     "Links": {
-      "Title": "Links for {name}",
-      "Night": "At night",
-      "NightNone": "No change",
-      "NightTint": "Darken this picture",
+      "Title": "Battle for {name}",
       "Battle": "Battlemap",
       "BattleNone": "None",
       "Text": "Where the fight happens (shown to the players)",
@@ -91,13 +88,22 @@
       "PartyAbsent": "Who's here tonight ({count} away)",
       "Scene": "Scene on stage",
       "NoScene": "The tools for a scene appear here while it is live or in the preview.",
-      "Night": "Night",
       "Battle": "To battle",
       "Back": "Back to the scene",
-      "Links": "Links",
+      "Links": "Battle setup",
       "Points": "Edit points of interest",
       "PointsDone": "Finish editing",
-      "PointsHint": "Click the picture to add a point, or drag a point to move it."
+      "PointsHint": "Click the picture to add a point, or drag a point to move it.",
+      "Atmosphere": "Atmosphere",
+      "Alternate": "Alternate picture"
+    },
+    "Alternate": {
+      "Picture": "Alternate Picture",
+      "None": "No alternate picture",
+      "Hint": "Stagehand: for example the same place at night or after a fire. A button in the sidebar switches to it.",
+      "SaveFirst": "Stagehand: save the new scene first, then add its alternate picture.",
+      "Browse": "Choose a picture or video",
+      "Clear": "Remove the alternate picture"
     }
   }
 }

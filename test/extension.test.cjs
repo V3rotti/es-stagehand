@@ -4,7 +4,7 @@ const { chromium } = require("playwright");
 (async () => {
   const browser = await chromium.launch();
   const page = await browser.newPage();
-  await page.setContent(`<ul><li class="Voice_voiceState__a1"><img class="Voice_avatar__b2" src="https://cdn.discordapp.com/avatars/123456789012345678/x.png"><div class="Voice_user__c"><span class="Voice_name__d">Tony</span></div></li></ul>
+  await page.setContent(`<ul><li class="Voice_voiceState__a1 voice_state" data-userid="123456789012345678"><img class="Voice_avatar__b2 voice_avatar" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><div class="Voice_user__c voice_username"><span class="Voice_name__d">Tony</span></div></li></ul>
     <script>window.sent=[];window.chrome={runtime:{sendMessage:async m=>{sent.push(m)}}}</script>`);
   await page.addScriptTag({ content: fs.readFileSync(path.join(__dirname, "../chrome-extension/streamkit.js"), "utf8") });
   await page.evaluate(() => document.querySelector("img").classList.add("Voice_avatarSpeaking__e"));
