@@ -89,7 +89,7 @@ window.Hooks={once:(n,f)=>(hooks[n]??=[]).push(f),on:(n,f)=>(hooks[n]??=[]).push
   await npc.locator(".esh-portrait-visibility").click();
   await page.waitForFunction("store.portraits.scene1?.npc?.hidden === true");
   await draw();
-  await page.waitForFunction(() => getComputedStyle(document.querySelector("[data-id=npc]")).opacity === "0.4");
+  await page.waitForFunction(() => getComputedStyle(document.querySelector("[data-id=npc] .es-pv-portrait")).opacity === "0.4");
   moved = await npc.boundingBox();
   assert.equal(Math.round(moved.width), 147);
   await npc.click({ position: { x: 20, y: 20 } });

@@ -86,7 +86,9 @@ function writeStyles(view, elements) {
     const selector = `${PLAYER_VIEW} .es-pv-character[data-id="${CSS.escape(element.dataset.id)}"]:not(.es-pv-character--hero)`;
     const hidden = Boolean(placement?.hidden);
     element.querySelector(".esh-portrait-visibility i")?.setAttribute("class", `fas ${hidden ? "fa-eye-slash" : "fa-eye"}`);
-    if ( hidden ) rules.push(`${selector} { ${game.user.isGM ? "opacity: 0.4" : "display: none"} !important; }`);
+    if ( hidden ) rules.push(game.user.isGM
+      ? `${selector} > :is(.es-pv-portrait, .es-pv-name) { opacity: 0.4; }`
+      : `${selector} { display: none !important; }`);
     if ( !placement || isFreeform(element) ) continue;
     if ( placement.scale ) rules.push(`${selector} { --esh-portrait-scale: ${placement.scale}; }`);
     if ( Number.isFinite(placement.x) ) {
