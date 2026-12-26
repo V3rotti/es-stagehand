@@ -4,8 +4,8 @@ import { openPartyDialog } from "./party.mjs";
 import { changePoint, editPoint, isEditing, readPoints, setEditing } from "./points.mjs";
 import { currentSceneId } from "./stage.mjs";
 
-/** Exalted Scenes gives its sidebar tab no documented id, so it is recognized by its class. */
-const TAB_CLASS = "ExaltedScenesSidebarTab";
+/** The id of the sidebar tab of Exalted Scenes, which is not part of its documented API. */
+const TAB_ID = "exalted-scenes-sidebar-panel";
 
 /** The open copies of the tab: the one in the sidebar and possibly a popped out one. */
 const tabs = new Map();
@@ -20,7 +20,7 @@ export function initPanel() {
 }
 
 function attachPanel(app) {
-  if ( app?.constructor?.name !== TAB_CLASS || !app.element ) return;
+  if ( app?.id !== TAB_ID || !app.element ) return;
   if ( !tabs.has(app.element) ) {
     // Exalted Scenes can replace the content of its tab without a new render.
     const observer = new MutationObserver(refreshPanel);

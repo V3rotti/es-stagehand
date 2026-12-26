@@ -28,8 +28,8 @@ window.actors=actors; window.effects=effects;
 const change={};
 window.game={modules:{get:i=>i==='exalted-scenes'?{active:true,api}:null},user:{isGM:true,isActiveGM:true},users:[],scenes:maps,actors:{get:i=>actors[i]},i18n:{format:k=>k},socket:{on(){},emit(){}},
  settings:{settings:new Map(),register:(m,k,d)=>{store[k]??=d.type.initial===undefined?'':d.type.initial;change[k]=d.onChange},registerMenu(){},get:(m,k)=>store[k],set:async(m,k,v)=>{await null;store[k]=structuredClone(v);change[k]?.(store[k])}}};
-window.ChatMessage={create:async d=>calls.push(d)}; class ExaltedScenesSidebarTab{element=document.getElementById("tab")}
-window.ui={es:new ExaltedScenesSidebarTab(),notifications:{warn(){},error(){}}}; window.store=store;
+window.ChatMessage={create:async d=>calls.push(d)}; const tab={id:"exalted-scenes-sidebar-panel",element:document.getElementById("tab")};
+window.ui={es:tab,notifications:{warn(){},error(){}}}; window.store=store;
 window.Hooks={once:(n,f)=>(hooks[n]??=[]).push(f),on:(n,f)=>(hooks[n]??=[]).push(f),callAll:(n,...a)=>hooks[n]?.forEach(f=>f(...a)),call:(n,...a)=>hooks[n]?.forEach(f=>f(...a))};
 </script><script type=module>import '/scripts/main.mjs'; Hooks.call('init'); store.night=false; Hooks.call('ready'); window.ok=true</script>`;
 
