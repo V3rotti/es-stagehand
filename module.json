@@ -1,8 +1,8 @@
 {
   "id": "es-stagehand",
   "title": "Stagehand for Exalted Scenes",
-  "description": "Unofficial add-on for Exalted Scenes: resizable Directing Desk, sprite-sized characters, control buttons back under the character, shop buttons for The Stockpile and a Discord speaking highlight.",
-  "version": "0.1.0",
+  "description": "Unofficial add-on for Exalted Scenes: resizable Directing Desk, sprite-sized characters, movable portraits, control buttons back under the character, shop buttons for The Stockpile and a Discord speaking highlight.",
+  "version": "0.2.0",
   "authors": [{ "name": "V3rotti" }],
   "compatibility": { "minimum": "14", "verified": "14" },
   "esmodules": ["scripts/main.mjs"],

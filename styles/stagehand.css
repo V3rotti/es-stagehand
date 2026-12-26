@@ -69,6 +69,50 @@
   > .es-pv-portrait-actions { inset-block: auto min(calc(100% - 8px), 60vh); }
 }
 
+/* Portraits: zoom keeps the shape and border that Exalted Scenes gives them. */
+.es-pv-cast:not([data-preset="freeform"]) > .es-pv-character:not(.es-pv-character--hero) {
+  flex-shrink: 0;
+  max-width: none;
+
+  > .es-pv-portrait { zoom: var(--esh-portrait-scale, 1); }
+}
+
+.es-pv-character:has(> .esh-portrait-tools) { touch-action: none; }
+
+.es-pv-cast:not([data-preset="freeform"]) > .es-pv-character:has(> .esh-portrait-tools) { cursor: grab; }
+
+.esh-portrait-tools {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  z-index: 13;
+  display: flex;
+  gap: 2px;
+  width: max-content;
+  transform: translateX(-50%);
+  opacity: 0;
+  pointer-events: none;
+
+  > button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    cursor: pointer;
+  }
+}
+
+.es-pv-character:hover > .esh-portrait-tools,
+.esh-portrait-tools:focus-within { opacity: 1; pointer-events: auto; }
+
+.esh-dragging-portrait,
+.esh-dragging-portrait .es-pv-character { cursor: grabbing !important; }
+
+.esh-dragging-portrait .esh-portrait-tools { visibility: hidden; }
+
 /* Players cannot control most characters, so Exalted Scenes never marks those as hovered. */
 .es-pv-character:hover > .es-pv-portrait-actions:has(> .esh-shop-button) { opacity: 1; }
 .es-pv-character:hover > .es-pv-portrait-actions > .esh-shop-button { pointer-events: auto; }

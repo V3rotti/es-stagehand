@@ -1,7 +1,12 @@
 {
   "ES-STAGEHAND": {
-    "Desk": { "Divider": "Drag to resize, double-click to reset" },
-    "Shop": { "Open": "Open Shop", "Failed": "The shop could not be opened. The browser console has the details." },
+    "Desk": {
+      "Divider": "Drag to resize, double-click to reset"
+    },
+    "Shop": {
+      "Open": "Open Shop",
+      "Failed": "The shop could not be opened. The browser console has the details."
+    },
     "Settings": {
       "fixToolbar": {
         "Name": "Keep control buttons at the character",
@@ -11,6 +16,10 @@
         "Name": "Fit the character area to the sprite",
         "Hint": "The clickable area of a half sprite shrinks and grows with the sprite."
       },
+      "portraitSize": {
+        "Name": "Portrait size",
+        "Hint": "How big portraits are by default, compared with the size set in Exalted Scenes. Free composition is not affected."
+      },
       "shopButton": {
         "Name": "Shop button on characters",
         "Hint": "Characters whose linked actor runs a Stockpile shop get a shop button. Players only see it while the shop is open."
@@ -19,7 +28,10 @@
         "Name": "Highlight speaking characters",
         "Hint": "Characters glow while their player talks on Discord."
       },
-      "speakingColor": { "Name": "Highlight color", "Hint": "The color of the glow around a speaking character." },
+      "speakingColor": {
+        "Name": "Highlight color",
+        "Hint": "The color of the glow around a speaking character."
+      },
       "speakingPose": {
         "Name": "Speaking pose",
         "Hint": "The name of the pose or emotion to show while a character talks. It only replaces the neutral pose. Leave empty to turn it off."
@@ -35,6 +47,12 @@
       "UserId": "Discord user ID",
       "None": "No character",
       "Save": "Save"
+    },
+    "Portrait": {
+      "smaller": "Smaller",
+      "larger": "Larger",
+      "reset": "Reset position and size",
+      "visibility": "Show or hide for players"
     }
   }
 }

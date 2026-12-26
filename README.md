@@ -7,6 +7,7 @@ An unofficial add-on for [Exalted Scenes](https://foundryvtt.com/packages/exalte
 - **Resizable Directing Desk.** Drag the lines between Scenes, Characters and Controls. Double-click a line to reset it. Each browser remembers its own layout.
 - **Control buttons at the character.** Brings the drag, scale and flip buttons back from the top left corner.
 - **Sprite-sized characters.** The clickable area of a half sprite follows the size of the sprite.
+- **Movable portraits.** In a live scene or a preview, the GM drags portraits anywhere, resizes them and hides them from the players. Half-body sprites stay at the bottom. The placement is saved for each scene. Free composition keeps the controls of Exalted Scenes, and only gets the hide button.
 - **Shop button.** A character whose linked actor is the merchant of a [Stockpile](https://foundryvtt.com/packages/the-stockpile) shop gets a shop button. Players only see it while the shop is open.
 - **Speaking highlight.** Characters glow while their player talks on Discord, and can switch to a speaking pose.
 
