@@ -1,0 +1,59 @@
+import { DESK_ID, ID, PLAYER_VIEW } from "./constants.mjs";
+import { applyStageClasses, registerSettings } from "./settings.mjs";
+import { attachDesk } from "./desk.mjs";
+import { decorateShops } from "./shop.mjs";
+import { applySpeaking, initSpeaking } from "./speaking.mjs";
+
+Hooks.once("init", registerSettings);
+
+Hooks.once("ready", () => {
+  if ( !game.modules.get("exalted-scenes")?.active ) return;
+  applyStageClasses();
+  initSpeaking();
+  watchStage();
+  const desk = foundry.applications.instances.get(DESK_ID);
+  if ( desk?.element ) attachDesk(desk.element);
+});
+
+Hooks.on("renderApplicationV2", (app, element) => {
+  if ( app.id === DESK_ID ) attachDesk(app.element ?? element);
+});
+
+/**
+ * Exalted Scenes redraws its stage often and without a hook for each change, so the characters are
+ * decorated whenever nodes are added, at most once per frame.
+ */
+function watchStage() {
+  let queued = false;
+  const refresh = () => {
+    queued = false;
+    const view = document.querySelector(PLAYER_VIEW);
+    if ( !view ) return;
+    for ( const run of [decorateShops, applySpeaking] ) {
+      try {
+        run(view);
+      } catch ( err ) {
+        console.error(`${ID} | Could not update the stage`, err);
+      }
+    }
+  };
+  const queue = () => {
+    if ( queued ) return;
+    queued = true;
+    requestAnimationFrame(refresh);
+  };
+
+  const stage = new MutationObserver(queue);
+  let watched = null;
+  const watchView = () => {
+    const view = document.querySelector(PLAYER_VIEW);
+    if ( view === watched ) return;
+    stage.disconnect();
+    watched = view;
+    if ( !view ) return;
+    stage.observe(view, { childList: true, subtree: true });
+    queue();
+  };
+  new MutationObserver(watchView).observe(document.body, { childList: true });
+  watchView();
+}

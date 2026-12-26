@@ -1,0 +1,86 @@
+/* Directing Desk: movable columns. Below 700px Exalted Scenes switches to its own compact layout. */
+.esh-divider { display: none; }
+
+@container es-directing-desk (min-width: 701px) {
+  .exalted-scenes.es-directing-desk .ec-workspace.esh-resizable {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr) var(--esh-characters) var(--esh-controls);
+  }
+
+  .esh-resizable > .esh-divider {
+    display: block;
+    position: absolute;
+    inset-block: 0;
+    width: 12px;
+    z-index: 5;
+    cursor: col-resize;
+    touch-action: none;
+  }
+
+  .esh-divider--controls { right: calc(var(--esh-controls) - 6px); }
+  .esh-divider--characters { right: calc(var(--esh-characters) + var(--esh-controls) - 6px); }
+
+  .esh-divider::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: 5px;
+    width: 2px;
+    background: currentColor;
+    opacity: 0;
+    transition: opacity 120ms;
+  }
+
+  .esh-divider:is(:hover, :focus-visible, .esh-divider--active)::after { opacity: 0.7; }
+}
+
+.exalted-scenes.es-directing-desk .esh-resizable .ec-character-grid {
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+}
+
+/*
+ * Control buttons: Exalted Scenes places them with anchor(), but newer Chrome versions no longer pick
+ * the character as the anchor unless position-anchor says so. The clamp keeps the bar on the screen.
+ */
+.esh-fix-toolbar .es-pv-character--hero > .es-hero-toolbar:popover-open {
+  position-anchor: auto;
+  left: clamp(205px, anchor(center), calc(100vw - 205px));
+  overflow: visible;
+}
+
+/*
+ * Half sprites: Exalted Scenes draws them at full size and shrinks the picture with a transform, which
+ * leaves an invisible full-size box around it. Sizing the picture itself makes the box fit.
+ */
+.esh-fit-sprites .es-pv-character--hero:not(.es-pv-character--hero-full) {
+  .es-pv-hero-sprite {
+    height: calc(var(--es-hero-half-height, 65vh) * var(--char-scale, 1));
+    max-width: calc(var(--es-hero-half-max-width, min(48vw, 680px)) * var(--char-scale, 1));
+    max-height: calc(var(--es-pv-viewport-height, 100vh) * var(--char-scale, 1));
+    transform: scaleX(var(--char-flipped, 1));
+  }
+
+  .es-pv-hero-visual { max-width: none; }
+
+  &:is(.es-character-hover, [data-es-key-focus]):not(.es-pv-character--view-only, .es-pv-character--control-locked) .es-pv-hero-sprite {
+    transform: translateY(-4px) scale(1.03) scaleX(var(--char-flipped, 1));
+  }
+
+  > .es-pv-portrait-actions { inset-block: auto min(calc(100% - 8px), 60vh); }
+}
+
+/* Players cannot control most characters, so Exalted Scenes never marks those as hovered. */
+.es-pv-character:hover > .es-pv-portrait-actions:has(> .esh-shop-button) { opacity: 1; }
+.es-pv-character:hover > .es-pv-portrait-actions > .esh-shop-button { pointer-events: auto; }
+
+.es-pv-portrait-actions > .esh-shop-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* Speaking highlight */
+.esh-speaking-glow .es-pv-character.esh-speaking :is(.es-pv-hero-sprite, .es-pv-portrait) {
+  filter: drop-shadow(0 0 5px var(--esh-speaking-color)) drop-shadow(0 0 16px var(--esh-speaking-color));
+}

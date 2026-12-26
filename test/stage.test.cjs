@@ -1,0 +1,99 @@
+// Runs the module in Chromium against a small stand-in for Foundry, Exalted Scenes and The Stockpile.
+const http = require("http"), fs = require("fs"), path = require("path"), assert = require("assert");
+const { chromium } = require("playwright");
+const root = path.join(__dirname, "..");
+const TYPES = { ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json" };
+const px = color => `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='760' height='764'><rect width='760' height='764' fill='${color}'/></svg>`;
+
+const page_html = `<!doctype html><link rel=stylesheet href=/styles/stagehand.css><style>
+body{margin:0} #exalted-scenes-player-view{position:fixed;inset:0}
+.es-pv-character--hero{position:absolute;left:var(--char-x);bottom:0;transform:translateX(-50%)}
+.es-pv-hero-visual{position:relative;display:flex;align-items:flex-end;justify-content:center}
+.es-pv-hero-sprite{display:block;height:65vh;width:auto;transform:scale(var(--char-scale,1));transform-origin:center bottom}
+.es-hero-toolbar{position:absolute;width:383px;height:49px;transform:translateX(-50%)}
+.es-pv-character--hero>.es-hero-toolbar:popover-open{position:fixed;top:auto;right:auto;left:anchor(center);bottom:calc(anchor(bottom) + 52px);margin:0}
+.es-pv-portrait-actions{position:absolute;left:50%;inset-block-start:0;opacity:0;pointer-events:none}
+#exalted-scenes-directing-desk{position:fixed;inset:0;container:es-directing-desk/inline-size;display:none}
+.ec-workspace{display:grid;grid-template-columns:minmax(0,1fr) 196px 350px;height:600px}
+</style><div id=exalted-scenes-directing-desk class="exalted-scenes es-directing-desk"><main class=ec-workspace><section></section><section class=ec-characters></section><aside></aside></main></div>
+<div id=exalted-scenes-player-view></div>
+<script>
+const store={}, hooks={}; window.calls=[];
+class Field{constructor(o){this.initial=o?.initial??{}}}
+window.foundry={data:{fields:{BooleanField:Field,ColorField:Field,ObjectField:Field,StringField:Field}},applications:{instances:new Map(),api:{ApplicationV2:class{}}}};
+const chars={eren:{id:'eren',actorId:'A1',states:{}},mada:{id:'mada',actorId:'A2',heroStates:{'base-neutral':{img:"${px("red")}",label:'Neutral'},'base-speaking':{img:"${px("lime")}",label:'Speaking'}}}};
+const mods={'exalted-scenes':{active:true,api:{characters:{get:i=>chars[i],getAll:()=>Object.values(chars)}}},'the-stockpile':{active:true,api:{shopsForActor:a=>a.id==='A1'?[{id:'s',open:false}]:[],openShopForActor:async a=>calls.push(a.id)}}};
+window.game={modules:{get:i=>mods[i]},user:{isGM:true},actors:{get:id=>({id})},i18n:{format:k=>k},socket:{on(){},emit:(c,d)=>calls.push(d)},
+ settings:{register:(m,k,d)=>store[k]??=d.type.initial,registerMenu(){},get:(m,k)=>store[k],set:async(m,k,v)=>{store[k]=v}}};
+window.ui={notifications:{error(){}}}; window.store=store;
+window.Hooks={once:(n,f)=>(hooks[n]??=[]).push(f),on:(n,f)=>(hooks[n]??=[]).push(f),call:(n,...a)=>hooks[n]?.forEach(f=>f(...a))};
+</script><script type=module>import '/scripts/main.mjs'; Hooks.call('init'); store.speakers={'111':'mada'}; Hooks.call('ready'); window.ok=true</script>`;
+
+(async () => {
+  const server = http.createServer((req, res) => {
+    if ( req.url === "/" ) return res.setHeader("content-type", "text/html").end(page_html);
+    const file = path.join(root, req.url);
+    if ( !fs.existsSync(file) ) return res.writeHead(404).end();
+    res.setHeader("content-type", TYPES[path.extname(file)] ?? "text/plain").end(fs.readFileSync(file));
+  }).listen(0);
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+  const errors = [];
+  page.on("pageerror", e => errors.push(e.message));
+  page.on("console", m => m.type() === "error" && !/404/.test(m.text()) && errors.push(m.text()));
+  await page.goto(`http://localhost:${server.address().port}/`);
+  await page.waitForFunction("window.ok");
+
+  // Characters appear after the module is ready, as they do when a scene goes live.
+  await page.evaluate(src => {
+    const hero = (id, x) => `<div class="es-pv-character es-pv-character--hero" data-id="${id}" style="--char-x:${x}%;--char-scale:.3"><div class=es-pv-hero-visual><img class=es-pv-hero-sprite src="${src}"></div><div class=es-hero-toolbar popover=manual>bar</div><div class=es-pv-portrait-actions></div></div>`;
+    document.querySelector("#exalted-scenes-player-view").innerHTML = hero("eren", 30) + hero("mada", 60);
+  }, px("red"));
+  await page.waitForSelector(".esh-shop-button", { state: "attached" });
+  const box = await page.locator("[data-id=mada]").boundingBox();
+  assert(Math.abs(box.height - 900 * .65 * .3) < 2, `box fits the sprite: ${JSON.stringify(box)}`);
+
+  await page.evaluate(() => {
+    const element = document.querySelector("[data-id=mada]");
+    element.querySelector(".es-hero-toolbar").showPopover({ source: element });
+  });
+  const bar = await page.locator("[data-id=mada] .es-hero-toolbar").boundingBox();
+  assert(Math.abs(bar.x + bar.width / 2 - 960) < 12, `toolbar is at the character: ${JSON.stringify(bar)}`);
+
+  assert.equal(await page.locator(".esh-shop-button").count(), 1);
+  await page.locator("[data-id=eren]").hover();
+  await page.locator(".esh-shop-button").click();
+  assert.deepEqual(await page.evaluate("calls"), ["A1"]);
+
+  const talk = speaking => page.evaluate(s => window.postMessage({ source: "es-stagehand-discord", users: [{ id: "111", name: "Tony", speaking: s }] }, location.origin), speaking);
+  const src = () => page.locator("[data-id=mada] img").getAttribute("src");
+  await talk(true);
+  await page.waitForSelector("[data-id=mada].esh-speaking");
+  assert((await src()).includes("lime"), "speaking pose is shown");
+  await talk(false);
+  await page.waitForSelector("[data-id=mada]:not(.esh-speaking)");
+  assert((await src()).includes("red"), "neutral pose comes back");
+
+  await page.evaluate(() => {
+    const element = document.querySelector("#exalted-scenes-directing-desk");
+    element.style.display = "block";
+    document.querySelector("#exalted-scenes-player-view").remove();
+    Hooks.call("renderApplicationV2", { id: element.id, element }, element);
+  });
+  const width = async () => (await page.locator(".ec-characters").boundingBox()).width;
+  assert.equal(await width(), 320);
+  const handle = await page.locator(".esh-divider--characters").boundingBox();
+  await page.mouse.move(handle.x + 6, 300);
+  await page.mouse.down();
+  await page.mouse.move(handle.x - 94, 300, { steps: 4 });
+  await page.mouse.up();
+  assert.equal(await width(), 420);
+  await page.waitForFunction("store.deskLayout.characters === 420");
+  await page.mouse.dblclick(handle.x - 94, 300);
+  assert.equal(await width(), 320);
+
+  assert.deepEqual(errors, []);
+  console.log("All checks passed");
+  await browser.close();
+  server.close();
+})().catch(e => { console.error(e); process.exit(1); });

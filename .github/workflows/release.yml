@@ -1,0 +1,28 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set the version from the tag
+        run: |
+          jq --arg version "${GITHUB_REF_NAME#v}" \
+            --arg download "https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/module.zip" \
+            '.version = $version | .download = $download' module.json > module.tmp
+          mv module.tmp module.json
+      - name: Pack
+        run: |
+          zip -r module.zip module.json scripts styles languages README.md LICENSE
+          zip -r discord-link-extension.zip chrome-extension
+      - name: Attach to the release
+        run: gh release upload "$GITHUB_REF_NAME" module.json module.zip discord-link-extension.zip --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -1,0 +1,40 @@
+{
+  "ES-STAGEHAND": {
+    "Desk": { "Divider": "Drag to resize, double-click to reset" },
+    "Shop": { "Open": "Open Shop", "Failed": "The shop could not be opened. The browser console has the details." },
+    "Settings": {
+      "fixToolbar": {
+        "Name": "Keep control buttons at the character",
+        "Hint": "Shows the drag, scale and flip buttons under the character instead of in the top left corner."
+      },
+      "fitSprites": {
+        "Name": "Fit the character area to the sprite",
+        "Hint": "The clickable area of a half sprite shrinks and grows with the sprite."
+      },
+      "shopButton": {
+        "Name": "Shop button on characters",
+        "Hint": "Characters whose linked actor runs a Stockpile shop get a shop button. Players only see it while the shop is open."
+      },
+      "speakingGlow": {
+        "Name": "Highlight speaking characters",
+        "Hint": "Characters glow while their player talks on Discord."
+      },
+      "speakingColor": { "Name": "Highlight color", "Hint": "The color of the glow around a speaking character." },
+      "speakingPose": {
+        "Name": "Speaking pose",
+        "Hint": "The name of the pose or emotion to show while a character talks. It only replaces the neutral pose. Leave empty to turn it off."
+      }
+    },
+    "Speakers": {
+      "Title": "Discord Speakers",
+      "Open": "Link Players",
+      "Hint": "Choose which character lights up for which Discord user.",
+      "Connected": "Pick a character for each person in the voice channel.",
+      "Waiting": "Nobody is visible yet. Open the Discord StreamKit page of your voice channel with the browser extension installed, or enter a Discord user ID by hand.",
+      "Add": "Add by ID",
+      "UserId": "Discord user ID",
+      "None": "No character",
+      "Save": "Save"
+    }
+  }
+}
