@@ -40,4 +40,4 @@ If you host Foundry somewhere other than The Forge or `localhost`, add your addr
 
 `node test/stage.test.cjs` and `node test/extension.test.cjs` run the checks. They need Playwright with Chromium.
 
-To release, publish a GitHub release with a tag such as `v0.1.0`. The workflow attaches the files.
+To release, publish a GitHub release with a tag such as `v1.1.0`. The workflow attaches the files.
