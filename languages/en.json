@@ -35,6 +35,13 @@
       "speakingPose": {
         "Name": "Speaking pose",
         "Hint": "The name of the pose or emotion to show while a character talks. It only replaces the neutral pose. Leave empty to turn it off."
+      },
+      "statusLooks": {
+        "Name": "Show conditions on characters",
+        "Hint": "A light filter shows conditions such as poisoned, frightened, unconscious or below half hit points.",
+        "Off": "Off",
+        "Party": "Player characters only",
+        "All": "All characters with a linked actor"
       }
     },
     "Speakers": {
@@ -53,6 +60,37 @@
       "larger": "Larger",
       "reset": "Reset position and size",
       "visibility": "Show or hide for players"
+    },
+    "Save": "Save",
+    "Bar": {
+      "Party": "Who's here tonight",
+      "Points": "Place a point of interest",
+      "Night": "Day or night",
+      "Battle": "To battle",
+      "Back": "Back to the scene",
+      "Links": "Link night picture and battlemap"
+    },
+    "Party": {
+      "Title": "Who's here tonight?",
+      "Online": "Tick the players who are online",
+      "Empty": "No character in Exalted Scenes is linked to a player's actor yet."
+    },
+    "Points": {
+      "Title": "Point of interest",
+      "Placeholder": "Short and simple, like: locked chest",
+      "Remove": "Delete",
+      "Reveal": "Click to show it to the players, right-click to edit",
+      "Conceal": "Click to hide it from the players, right-click to edit"
+    },
+    "Links": {
+      "Title": "Links for {name}",
+      "Night": "At night",
+      "NightNone": "No change",
+      "NightTint": "Darken this picture",
+      "Battle": "Battlemap",
+      "BattleNone": "None",
+      "Text": "Where the fight happens (shown to the players)",
+      "TextPlaceholder": "One or two short sentences"
     }
   }
 }

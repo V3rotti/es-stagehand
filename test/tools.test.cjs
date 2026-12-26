@@ -1,0 +1,147 @@
+// Checks the session tools against the same kind of stand-in as stage.test.cjs.
+const http = require("http"), fs = require("fs"), path = require("path"), assert = require("assert");
+const { chromium } = require("playwright");
+const root = path.join(__dirname, "..");
+const TYPES = { ".mjs": "text/javascript", ".css": "text/css" };
+const svg = (color, w = 1600, h = 900) => `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'><rect width='100%25' height='100%25' fill='${color}'/></svg>`;
+
+const html = `<!doctype html><link rel=stylesheet href=/styles/stagehand.css><style>
+body{margin:0} #exalted-scenes-player-view,.es-player-view,.es-pv-background,.es-pv-cast{position:absolute;inset:0}
+#exalted-scenes-player-view{height:900px}
+.es-pv-bg-media{position:absolute;width:100%;height:100%;object-fit:cover} .es-pv-cast{z-index:10;pointer-events:none}
+.es-pv-character--hero{position:absolute;left:var(--char-x);bottom:0;width:60px;height:100px;transform:translateX(-50%)}
+</style><div id=exalted-scenes-player-view></div><script>
+const store={}, hooks={}; window.calls=[]; window.answer=null;
+class Field{constructor(o){this.initial=o?.initial??{}}}
+class List{constructor(){this.initial=[]}}
+window.foundry={utils:{debounce:f=>f,randomID:()=>"p"+Math.random(),deepClone:o=>structuredClone(o)},data:{fields:{ArrayField:List,BooleanField:Field,ColorField:Field,NumberField:Field,ObjectField:Field,StringField:Field}},
+ applications:{instances:new Map(),api:{ApplicationV2:class{},DialogV2:{prompt:async o=>(calls.push(o),answer),wait:async o=>(calls.push(o),answer)}}}};
+const effects={a:[],b:[],c:[],d:[]};
+const actors=Object.fromEntries("abcd".split("").map(id=>[id,{id,type:'character',hasPlayerOwner:true,statuses:new Set(),appliedEffects:effects[id],system:{attributes:{hp:{value:20,max:20}}}}]));
+const chars="abcd".split("").map(id=>({id,name:"PC "+id,actorId:id}));
+const scenes=[{id:'day',name:'Street'},{id:'nite',name:'Street at Night',background:"${svg("navy")}"}];
+let live='day'; window.setLive=v=>live=v;
+const api={characters:{get:i=>chars.find(c=>c.id===i),getAll:()=>chars},scenes:{get:i=>scenes.find(s=>s.id===i),getAll:()=>scenes},broadcast:{getActiveSceneId:()=>live}};
+const maps=[{id:'land',name:'Landing'},{id:'map',name:'Road Battle'}]; let activeMap=maps[0];
+maps.forEach(m=>m.activate=async()=>{activeMap=m}); maps.get=i=>maps.find(m=>m.id===i); maps.contents=[...maps]; Object.defineProperty(maps,'active',{get:()=>activeMap});
+window.actors=actors; window.effects=effects;
+const change={};
+window.game={modules:{get:i=>i==='exalted-scenes'?{active:true,api}:null},user:{isGM:true,isActiveGM:true},users:[],scenes:maps,actors:{get:i=>actors[i]},i18n:{format:k=>k},socket:{on(){},emit(){}},
+ settings:{settings:new Map(),register:(m,k,d)=>{store[k]??=d.type.initial===undefined?'':d.type.initial;change[k]=d.onChange},registerMenu(){},get:(m,k)=>store[k],set:async(m,k,v)=>{await null;store[k]=structuredClone(v);change[k]?.(store[k])}}};
+window.ChatMessage={create:async d=>calls.push(d)}; window.ui={notifications:{warn(){},error(){}}}; window.store=store;
+window.Hooks={once:(n,f)=>(hooks[n]??=[]).push(f),on:(n,f)=>(hooks[n]??=[]).push(f),callAll:(n,...a)=>hooks[n]?.forEach(f=>f(...a)),call:(n,...a)=>hooks[n]?.forEach(f=>f(...a))};
+</script><script type=module>import '/scripts/main.mjs'; Hooks.call('init'); store.night=false; Hooks.call('ready'); window.ok=true</script>`;
+
+(async () => {
+  const server = http.createServer((req, res) => {
+    if ( req.url === "/" ) return res.setHeader("content-type", "text/html").end(html);
+    const file = path.join(root, req.url);
+    if ( !fs.existsSync(file) ) return res.writeHead(404).end();
+    res.setHeader("content-type", TYPES[path.extname(file)] ?? "text/plain").end(fs.readFileSync(file));
+  }).listen(0);
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+  page.setDefaultTimeout(5000);
+  const errors = [];
+  process.on("exit", () => errors.length && console.error(errors));
+  page.on("pageerror", e => errors.push(e.stack));
+  page.on("console", m => m.type() === "error" && !/404/.test(m.text()) && errors.push(m.text()));
+  await page.goto(`http://localhost:${server.address().port}/`);
+  await page.waitForFunction("window.ok").catch(() => assert.fail(`module did not start: ${errors}`));
+  assert.equal(await page.locator("#esh-bar").count(), 0, "no bar without a scene");
+
+  const draw = () => page.evaluate(bg => {
+    const hero = (id, x) => `<div class="es-pv-character es-pv-character--hero" data-id="${id}" style="--char-x:${x}%"><div class=es-pv-hero-visual>${id}</div></div>`;
+    document.querySelector("#exalted-scenes-player-view").innerHTML = `<div class=es-player-view><div class=es-pv-background><img class=es-pv-bg-media src="${bg}"></div><div class=es-pv-cast data-preset=top-center>${hero("a", 20)}${hero("b", 40)}${hero("c", 60)}${hero("d", 80)}</div></div>`;
+  }, svg("tan", 1600, 1800));
+  await draw();
+  const tool = key => page.locator(`#esh-bar [data-tool=${key}]`);
+  await tool("Party").waitFor();
+  assert.equal(await page.locator("#esh-bar button").count(), 5);
+  const middle = async id => { const b = await page.locator(`[data-id=${id}]`).boundingBox(); return b && Math.round(b.x + b.width / 2); };
+
+  // Party: absent characters disappear and the rest close the gap.
+  await page.evaluate("answer = ['b', 'c']");
+  await tool("Party").click();
+  await page.waitForFunction("store.partyShifts.day");
+  assert.equal(await middle("b"), null);
+  assert.deepEqual([await middle("a"), await middle("d")], [560, 1040]);
+  assert.equal(await page.evaluate("JSON.stringify(store.absent)"), '["b","c"]');
+  await draw();
+  await page.waitForTimeout(100);
+  assert.equal(await middle("a"), 560, "the gap stays closed after a redraw");
+  await page.evaluate("game.settings.set('', 'absent', [])");
+  await page.waitForFunction(() => document.querySelector("[data-id=b]").getBoundingClientRect().width > 0);
+  assert.equal(await middle("a"), 320);
+
+  // Points: placed relative to the picture (here cropped to its middle half), secret until revealed.
+  await page.evaluate("answer = { label: 'Locked chest' }");
+  await tool("Points").click();
+  await page.mouse.click(800, 225);
+  await page.waitForFunction("store.points.day?.length === 1");
+  const point = await page.evaluate("store.points.day[0]");
+  assert.deepEqual([point.x, point.y, point.revealed], [50, 37.5, false]);
+  const marker = page.locator(".esh-point");
+  await page.evaluate("game.user.isGM = false");
+  await draw();
+  await page.waitForTimeout(100);
+  assert.equal(await marker.count(), 0, "players do not see a secret point");
+  await page.evaluate("game.user.isGM = true");
+  await draw();
+  await marker.click({ position: { x: 10, y: 10 } });
+  await page.waitForFunction("store.points.day[0].revealed");
+  let box = await marker.boundingBox();
+  assert.deepEqual([Math.round(box.x + 10), Math.round(box.y + 10)], [800, 225]);
+  await page.mouse.move(800, 225);
+  await page.mouse.down();
+  await page.mouse.move(400, 450, { steps: 3 });
+  await page.mouse.up();
+  await page.waitForFunction("store.points.day[0].x === 25");
+  assert(await page.evaluate("store.points.day[0].revealed && store.points.day[0].y === 50"), "a drag moves the point and keeps it revealed");
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await page.waitForTimeout(100);
+  box = await marker.boundingBox();
+  assert.equal(Math.round(box.x + 10), 300, "the point stays on the same spot of the picture");
+  await page.setViewportSize({ width: 1600, height: 900 });
+
+  // Status looks
+  const filter = id => page.locator(`[data-id=${id}] .es-pv-hero-visual`).evaluate(e => getComputedStyle(e).filter);
+  assert.equal(await filter("a"), "none");
+  await page.evaluate("actors.a.system.attributes.hp.value = 5; actors.d.statuses.add('dead'); effects.c.push({ name: 'Contamination Level 1' }); Hooks.call('updateActor')");
+  assert.match(await filter("a"), /sepia/);
+  assert.match(await filter("d"), /grayscale\(1\)/);
+  assert.match(await filter("c"), /drop-shadow/);
+  assert.equal(await filter("b"), "none");
+
+  // Night: the first click darkens, a linked picture covers the day picture.
+  await tool("Night").click();
+  await page.waitForFunction("store.night === true && store.sceneLinks.day.night === 'tint'");
+  assert(await page.evaluate("document.querySelector('.esh-night-tint') !== null"));
+  await page.evaluate("answer = { night: 'nite', battle: 'map', text: 'The road is narrow.' }");
+  await tool("Links").click();
+  await page.waitForSelector(".esh-night");
+  assert.equal(await page.locator(".esh-night-tint").count(), 0);
+  await tool("Night").click();
+  await page.waitForSelector(".esh-night", { state: "detached" });
+
+  // To battle and back
+  await tool("Battle").click();
+  await page.waitForSelector("#esh-battle-card");
+  assert.match(await page.locator("#esh-battle-card").innerText(), /Road Battle\s+The road is narrow\./);
+  assert(!(await page.locator("#exalted-scenes-player-view").isVisible()));
+  assert.equal(await page.evaluate("game.scenes.active.id"), "map");
+  await tool("Back").click();
+  await page.waitForFunction("game.scenes.active.id === 'land'");
+  assert(await page.locator("#exalted-scenes-player-view").isVisible());
+  await tool("Battle").click();
+  await page.waitForFunction("store.battle.active");
+  await page.evaluate("setLive('nite'); Hooks.call('exalted-scenes.sceneBroadcast')");
+  await page.waitForFunction("!store.battle.active");
+  assert.equal(await page.evaluate("game.scenes.active.id"), "map", "a new scene does not change the map");
+
+  assert.deepEqual(errors, []);
+  if ( process.argv[2] ) await page.screenshot({ path: process.argv[2] });
+  console.log("All tool checks passed");
+  await browser.close();
+  server.close();
+})().catch(e => { console.error(e); process.exit(1); });

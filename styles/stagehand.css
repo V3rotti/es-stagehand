@@ -128,3 +128,134 @@
 .esh-speaking-glow .es-pv-character.esh-speaking :is(.es-pv-hero-sprite, .es-pv-portrait) {
   filter: drop-shadow(0 0 5px var(--esh-speaking-color)) drop-shadow(0 0 16px var(--esh-speaking-color));
 }
+
+/* Points of interest */
+.esh-points {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+}
+
+.esh-points--placing {
+  z-index: 60;
+  pointer-events: auto;
+  cursor: crosshair;
+}
+
+.esh-point {
+  all: unset;
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 20px;
+  translate: -10px -50%;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+
+  &::before {
+    content: "";
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: 20px;
+    height: 20px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: #f4c95d;
+    box-shadow: 0 0 12px 3px #f4c95d;
+  }
+}
+
+button.esh-point { cursor: pointer; }
+
+.esh-point--secret {
+  opacity: 0.55;
+
+  &::before { background: #555; box-shadow: none; border-style: dashed; }
+}
+
+.esh-point-label {
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 75%);
+  color: #fff;
+  font-size: 16px;
+  white-space: nowrap;
+
+  &:empty { display: none; }
+}
+
+/* Day and night */
+.es-pv-background > .esh-night {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: esh-fade 1.2s ease-out;
+}
+
+.es-pv-bg-media { transition: filter 1.2s; }
+.esh-night-tint .es-pv-bg-media { filter: brightness(0.45) saturate(0.6) hue-rotate(15deg); }
+
+@keyframes esh-fade { from { opacity: 0; } }
+
+/* To battle */
+.esh-battle #exalted-scenes-player-view { display: none !important; }
+
+#esh-battle-card {
+  position: fixed;
+  top: 14vh;
+  left: 50%;
+  z-index: 95;
+  max-width: min(620px, 80vw);
+  padding: 16px 28px;
+  border: 1px solid #b08d4c;
+  border-radius: 8px;
+  background: rgb(18 15 12 / 92%);
+  box-shadow: 0 8px 32px rgb(0 0 0 / 60%);
+  color: #f0e6d2;
+  text-align: center;
+  transform: translateX(-50%);
+  cursor: pointer;
+  animation: esh-fade 0.6s ease-out;
+
+  h2 { margin: 0 0 8px; border: 0; color: #f4c95d; }
+  p { margin: 0; font-size: 18px; line-height: 1.5; white-space: pre-line; }
+}
+
+/* The GM's bar */
+#esh-bar {
+  position: fixed;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid #6b5836;
+  border-radius: 8px;
+  background: rgb(18 15 12 / 85%);
+  touch-action: none;
+}
+
+.esh-bar-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #d9c7a0;
+  cursor: pointer;
+
+  &:hover { background: rgb(255 255 255 / 10%); }
+  &.active { border-color: #f4c95d; color: #f4c95d; }
+}
+
+/* Dialogs */
+.esh-check { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+.esh-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }

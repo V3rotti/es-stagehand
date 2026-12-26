@@ -1,7 +1,7 @@
-import { ID, PLAYER_VIEW, exalted, setting, t } from "./constants.mjs";
+import { ID, PLAYER_VIEW, setting, t } from "./constants.mjs";
+import { characterSelector, currentSceneId, getView, trackDrag, writeRules } from "./stage.mjs";
 
 const PORTRAITS = ".es-pv-character[data-id]:not(.es-pv-character--hero)";
-const DRAG_THRESHOLD = 5;
 const SCALE = { min: 0.5, max: 6, step: 1.15 };
 const SAVE_DELAY = 300;
 
@@ -11,7 +11,6 @@ const SAVE_DELAY = 300;
  */
 let placements = {};
 let saveTimer = null;
-let styles = null;
 
 export function initPortraits() {
   loadPlacements();
@@ -26,7 +25,7 @@ export function loadPlacements() {
 }
 
 export function refreshPortraits() {
-  const view = document.querySelector(PLAYER_VIEW);
+  const view = getView();
   if ( view ) decoratePortraits(view);
 }
 
@@ -39,22 +38,10 @@ export function decoratePortraits(view) {
 /** In free composition Exalted Scenes moves and scales the portraits itself. */
 const isFreeform = element => element.closest(".es-pv-cast")?.dataset.preset === "freeform";
 
-/**
- * The saved scene on stage. The Directing Desk shows temporary copies, whose ids change every time. The
- * API translates them for a live scene. For a preview, the desk knows which scene is selected.
- */
-function currentSceneId(view) {
-  const stage = view.querySelector(".es-player-view") ?? view;
-  if ( stage.classList.contains("es-player-view--preview") ) {
-    const key = "exalted-scenes.directingDeskState";
-    const desk = game.settings.settings.has(key) ? game.settings.get("exalted-scenes", "directingDeskState") : null;
-    return desk?.draft?.selection?.sceneId ?? stage.dataset.sceneId ?? "none";
-  }
-  return exalted()?.broadcast?.getActiveSceneId() ?? stage.dataset.sceneId ?? "none";
-}
-
 function change(view, characterId, data) {
-  const scene = placements[currentSceneId(view)] ??= {};
+  const sceneId = currentSceneId(view);
+  if ( !sceneId ) return;
+  const scene = placements[sceneId] ??= {};
   const next = { ...scene[characterId], ...data };
   for ( const [key, value] of Object.entries(next) ) if ( value === undefined || value === false ) delete next[key];
   if ( Object.keys(next).length ) scene[characterId] = next;
@@ -68,22 +55,13 @@ function change(view, characterId, data) {
   }, SAVE_DELAY);
 }
 
-/**
- * The placements are written to a stylesheet and not to the elements, because Exalted Scenes replaces
- * their style attribute when it redraws.
- */
 function writeStyles(view, elements) {
-  if ( !styles?.isConnected ) {
-    styles = document.createElement("style");
-    styles.id = `${ID}-portraits`;
-    document.head.append(styles);
-  }
   const scene = placements[currentSceneId(view)] ?? {};
   const rules = [];
   const placed = [];
   for ( const element of elements ) {
     const placement = scene[element.dataset.id];
-    const selector = `${PLAYER_VIEW} .es-pv-character[data-id="${CSS.escape(element.dataset.id)}"]:not(.es-pv-character--hero)`;
+    const selector = `${characterSelector(element.dataset.id)}:not(.es-pv-character--hero)`;
     const hidden = Boolean(placement?.hidden);
     element.querySelector(".esh-portrait-visibility i")?.setAttribute("class", `fas ${hidden ? "fa-eye-slash" : "fa-eye"}`);
     if ( hidden ) rules.push(game.user.isGM
@@ -96,7 +74,7 @@ function writeStyles(view, elements) {
       placed.push({ element, selector, placement });
     }
   }
-  update(rules);
+  writeRules("portraits", rules);
 
   // Taking a portrait out of the row can move the cast, so its position is measured after that.
   const stage = view.getBoundingClientRect();
@@ -106,12 +84,7 @@ function writeStyles(view, elements) {
     const top = stage.top + (stage.height * placement.y / 100) - cast.top;
     rules.push(`${selector} { left: ${left.toFixed(1)}px; top: ${top.toFixed(1)}px; }`);
   }
-  if ( placed.length ) update(rules);
-}
-
-function update(rules) {
-  const text = rules.join("\n");
-  if ( styles.textContent !== text ) styles.textContent = text;
+  if ( placed.length ) writeRules("portraits", rules);
 }
 
 function addTools(element) {
@@ -150,49 +123,20 @@ function addTools(element) {
 
   if ( element.dataset.eshDraggable ) return;
   element.dataset.eshDraggable = "true";
-  element.addEventListener("dragstart", event => event.preventDefault());
   element.addEventListener("pointerdown", event => startDrag(event, view, element));
 }
 
 function startDrag(event, view, element) {
   if ( event.button !== 0 || event.target.closest("button") || isFreeform(element) ) return;
-  const { clientX, clientY, pointerId } = event;
   const box = element.getBoundingClientRect();
   const center = { x: box.left + (box.width / 2), y: box.top + (box.height / 2) };
-  let dragging = false;
-
-  const move = ev => {
-    if ( ev.pointerId !== pointerId ) return;
-    const dx = ev.clientX - clientX;
-    const dy = ev.clientY - clientY;
-    if ( !dragging ) {
-      if ( Math.hypot(dx, dy) < DRAG_THRESHOLD ) return;
-      dragging = true;
-      document.body.classList.add("esh-dragging-portrait");
-    }
+  const percent = (value, size) => Math.round(Math.min(98, Math.max(2, value / size * 100)) * 100) / 100;
+  trackDrag(event, ev => {
+    document.body.classList.add("esh-dragging-portrait");
     const stage = view.getBoundingClientRect();
-    const percent = (value, size) => Math.round(Math.min(98, Math.max(2, value / size * 100)) * 100) / 100;
     change(view, element.dataset.id, {
-      x: percent(center.x + dx - stage.left, stage.width),
-      y: percent(center.y + dy - stage.top, stage.height)
+      x: percent(center.x + ev.clientX - event.clientX - stage.left, stage.width),
+      y: percent(center.y + ev.clientY - event.clientY - stage.top, stage.height)
     });
-  };
-  const end = ev => {
-    if ( ev.pointerId !== pointerId ) return;
-    window.removeEventListener("pointermove", move, true);
-    window.removeEventListener("pointerup", end, true);
-    window.removeEventListener("pointercancel", end, true);
-    if ( !dragging ) return;
-    document.body.classList.remove("esh-dragging-portrait");
-    // The click that ends a drag must not open the emotions.
-    const swallow = click => {
-      click.preventDefault();
-      click.stopPropagation();
-    };
-    window.addEventListener("click", swallow, { capture: true, once: true });
-    setTimeout(() => window.removeEventListener("click", swallow, true), 0);
-  };
-  window.addEventListener("pointermove", move, true);
-  window.addEventListener("pointerup", end, true);
-  window.addEventListener("pointercancel", end, true);
+  }, () => document.body.classList.remove("esh-dragging-portrait"));
 }

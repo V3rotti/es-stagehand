@@ -1,9 +1,14 @@
 import { DESK_ID, ID, PLAYER_VIEW } from "./constants.mjs";
 import { applyStageClasses, registerSettings } from "./settings.mjs";
 import { attachDesk } from "./desk.mjs";
+import { initBar, refreshBar } from "./bar.mjs";
+import { applyNight, initBattle } from "./links.mjs";
+import { applyParty } from "./party.mjs";
+import { decoratePoints, refreshPoints } from "./points.mjs";
 import { decoratePortraits, initPortraits } from "./portraits.mjs";
 import { decorateShops } from "./shop.mjs";
 import { applySpeaking, initSpeaking } from "./speaking.mjs";
+import { applyStatus, initStatus } from "./status.mjs";
 
 Hooks.once("init", registerSettings);
 
@@ -12,6 +17,10 @@ Hooks.once("ready", () => {
   applyStageClasses();
   initSpeaking();
   initPortraits();
+  initStatus();
+  initBattle();
+  initBar();
+  window.addEventListener("resize", refreshPoints);
   watchStage();
   const desk = foundry.applications.instances.get(DESK_ID);
   if ( desk?.element ) attachDesk(desk.element);
@@ -30,8 +39,11 @@ function watchStage() {
   const refresh = () => {
     queued = false;
     const view = document.querySelector(PLAYER_VIEW);
-    if ( !view ) return;
-    for ( const run of [decorateShops, decoratePortraits, applySpeaking] ) {
+    if ( !view ) return refreshBar();
+    const steps = [
+      decorateShops, applyParty, decoratePortraits, applyNight, decoratePoints, applyStatus, applySpeaking, refreshBar
+    ];
+    for ( const run of steps ) {
       try {
         run(view);
       } catch ( err ) {
@@ -52,10 +64,11 @@ function watchStage() {
     if ( view === watched ) return;
     stage.disconnect();
     watched = view;
-    if ( !view ) return;
+    if ( !view ) return queue();
     stage.observe(view, { childList: true, subtree: true });
     queue();
   };
   new MutationObserver(watchView).observe(document.body, { childList: true });
   watchView();
+  queue();
 }
