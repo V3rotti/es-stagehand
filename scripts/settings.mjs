@@ -1,5 +1,5 @@
 import { ID } from "./constants.mjs";
-import { refreshBar } from "./bar.mjs";
+import { refreshPanel } from "./panel.mjs";
 import { onBattleChange, refreshNight } from "./links.mjs";
 import { applyParty } from "./party.mjs";
 import { refreshPoints } from "./points.mjs";
@@ -52,14 +52,14 @@ export function registerSettings() {
 
   add("speakers", { scope: "world", config: false, type: new ObjectField(), onChange: refreshSpeaking });
   add("portraits", { scope: "world", config: false, type: new ObjectField(), onChange: loadPlacements });
-  // The bar shows the state of these, so it is redrawn with them.
+  // The panel shows the state of these, so it is redrawn with them.
   const addState = (key, type, refresh) => add(key, {
     scope: "world",
     config: false,
     type,
     onChange: value => {
       refresh(value);
-      refreshBar();
+      refreshPanel();
     }
   });
   const refreshParty = () => {
@@ -72,7 +72,6 @@ export function registerSettings() {
   addState("sceneLinks", new ObjectField(), refreshNight);
   addState("night", new BooleanField(), refreshNight);
   addState("battle", new ObjectField(), onBattleChange);
-  add("barPosition", { scope: "client", config: false, type: new ObjectField() });
   add("deskLayout", { scope: "client", config: false, type: new ObjectField() });
 
   game.settings.registerMenu(ID, "speakerConfig", {

@@ -9,14 +9,14 @@ An unofficial add-on for [Exalted Scenes](https://foundryvtt.com/packages/exalte
 - **Sprite-sized characters.** The clickable area of a half sprite follows the size of the sprite.
 - **Movable portraits.** In a live scene or a preview, the GM drags portraits anywhere, resizes them and hides them from the players. Half-body sprites stay at the bottom. The placement is saved for each scene. Free composition keeps the controls of Exalted Scenes, and only gets the hide button.
 - **Who's here tonight.** Untick absent characters once, and they are left out of every scene. The remaining half-body sprites close the gaps.
-- **Points of interest.** Click a spot on the scene picture and give it a short label. Players see it once the GM clicks it. The GM drags points to move them and right-clicks to edit or delete them.
+- **Points of interest.** Click a spot on the scene picture and give it a short label. It stays secret until the GM reveals it in the list in the sidebar.
 - **Conditions.** A light filter shows conditions such as poisoned, frightened, unconscious, contaminated or below half hit points.
 - **To battle.** Opens the linked battlemap and shows the players a short description. The scene waits underneath and comes back exactly as it was.
 - **Day and night.** Shows a linked night picture with the same cast, or darkens the picture.
 - **Shop button.** A character whose linked actor is the merchant of a [Stockpile](https://foundryvtt.com/packages/the-stockpile) shop gets a shop button. Players only see it while the shop is open.
 - **Speaking highlight.** Characters glow while their player talks on Discord, and can switch to a speaking pose.
 
-The GM's bar on the left holds the tools for the scene on stage. It can be dragged anywhere. The link button sets the night picture, the battlemap and the description of a scene.
+The GM finds these tools at the end of the Exalted Scenes sidebar tab, so nothing is added to the canvas. The **Links** button sets the night picture, the battlemap and the description of a scene.
 
 Most features can be turned off in the module settings.
 

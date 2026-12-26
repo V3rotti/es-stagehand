@@ -10,7 +10,7 @@ body{margin:0} #exalted-scenes-player-view,.es-player-view,.es-pv-background,.es
 #exalted-scenes-player-view{height:900px}
 .es-pv-bg-media{position:absolute;width:100%;height:100%;object-fit:cover} .es-pv-cast{z-index:10;pointer-events:none}
 .es-pv-character--hero{position:absolute;left:var(--char-x);bottom:0;width:60px;height:100px;transform:translateX(-50%)}
-</style><div id=exalted-scenes-player-view></div><script>
+</style><div id=exalted-scenes-player-view></div><section id=tab style="position:fixed;right:0;width:300px;height:100%;z-index:200;background:#222;color:#ddd;display:flex;flex-direction:column"><div style="flex:1">ES</div></section><script>
 const store={}, hooks={}; window.calls=[]; window.answer=null;
 class Field{constructor(o){this.initial=o?.initial??{}}}
 class List{constructor(){this.initial=[]}}
@@ -28,7 +28,8 @@ window.actors=actors; window.effects=effects;
 const change={};
 window.game={modules:{get:i=>i==='exalted-scenes'?{active:true,api}:null},user:{isGM:true,isActiveGM:true},users:[],scenes:maps,actors:{get:i=>actors[i]},i18n:{format:k=>k},socket:{on(){},emit(){}},
  settings:{settings:new Map(),register:(m,k,d)=>{store[k]??=d.type.initial===undefined?'':d.type.initial;change[k]=d.onChange},registerMenu(){},get:(m,k)=>store[k],set:async(m,k,v)=>{await null;store[k]=structuredClone(v);change[k]?.(store[k])}}};
-window.ChatMessage={create:async d=>calls.push(d)}; window.ui={notifications:{warn(){},error(){}}}; window.store=store;
+window.ChatMessage={create:async d=>calls.push(d)}; class ExaltedScenesSidebarTab{element=document.getElementById("tab")}
+window.ui={es:new ExaltedScenesSidebarTab(),notifications:{warn(){},error(){}}}; window.store=store;
 window.Hooks={once:(n,f)=>(hooks[n]??=[]).push(f),on:(n,f)=>(hooks[n]??=[]).push(f),callAll:(n,...a)=>hooks[n]?.forEach(f=>f(...a)),call:(n,...a)=>hooks[n]?.forEach(f=>f(...a))};
 </script><script type=module>import '/scripts/main.mjs'; Hooks.call('init'); store.night=false; Hooks.call('ready'); window.ok=true</script>`;
 
@@ -48,16 +49,18 @@ window.Hooks={once:(n,f)=>(hooks[n]??=[]).push(f),on:(n,f)=>(hooks[n]??=[]).push
   page.on("console", m => m.type() === "error" && !/404/.test(m.text()) && errors.push(m.text()));
   await page.goto(`http://localhost:${server.address().port}/`);
   await page.waitForFunction("window.ok").catch(() => assert.fail(`module did not start: ${errors}`));
-  assert.equal(await page.locator("#esh-bar").count(), 0, "no bar without a scene");
+  assert.equal(await page.locator("#tab .esh-panel button").count(), 1, "only the party without a scene");
 
   const draw = () => page.evaluate(bg => {
     const hero = (id, x) => `<div class="es-pv-character es-pv-character--hero" data-id="${id}" style="--char-x:${x}%"><div class=es-pv-hero-visual>${id}</div></div>`;
     document.querySelector("#exalted-scenes-player-view").innerHTML = `<div class=es-player-view><div class=es-pv-background><img class=es-pv-bg-media src="${bg}"></div><div class=es-pv-cast data-preset=top-center>${hero("a", 20)}${hero("b", 40)}${hero("c", 60)}${hero("d", 80)}</div></div>`;
   }, svg("tan", 1600, 1800));
   await draw();
-  const tool = key => page.locator(`#esh-bar [data-tool=${key}]`);
-  await tool("Party").waitFor();
-  assert.equal(await page.locator("#esh-bar button").count(), 5);
+  const tool = key => page.locator(`#tab .esh-panel [data-tool=${key}]`);
+  await tool("Night").waitFor();
+  assert.equal(await page.locator("#tab .esh-panel button").count(), 5);
+  await page.evaluate(() => document.querySelector("#tab").replaceChildren("ES again"));
+  await tool("Night").waitFor();
   const middle = async id => { const b = await page.locator(`[data-id=${id}]`).boundingBox(); return b && Math.round(b.x + b.width / 2); };
 
   // Party: absent characters disappear and the rest close the gap.
@@ -82,22 +85,21 @@ window.Hooks={once:(n,f)=>(hooks[n]??=[]).push(f),on:(n,f)=>(hooks[n]??=[]).push
   const point = await page.evaluate("store.points.day[0]");
   assert.deepEqual([point.x, point.y, point.revealed], [50, 37.5, false]);
   const marker = page.locator(".esh-point");
-  await page.evaluate("game.user.isGM = false");
-  await draw();
+  await tool("Points").click();
   await page.waitForTimeout(100);
-  assert.equal(await marker.count(), 0, "players do not see a secret point");
-  await page.evaluate("game.user.isGM = true");
-  await draw();
-  await marker.click({ position: { x: 10, y: 10 } });
+  assert.equal(await marker.count(), 0, "a secret point is not on the stage outside of editing");
+  await page.locator(".esh-point-reveal").click();
   await page.waitForFunction("store.points.day[0].revealed");
   let box = await marker.boundingBox();
   assert.deepEqual([Math.round(box.x + 10), Math.round(box.y + 10)], [800, 225]);
+  await tool("Points").click();
   await page.mouse.move(800, 225);
   await page.mouse.down();
   await page.mouse.move(400, 450, { steps: 3 });
   await page.mouse.up();
   await page.waitForFunction("store.points.day[0].x === 25");
   assert(await page.evaluate("store.points.day[0].revealed && store.points.day[0].y === 50"), "a drag moves the point and keeps it revealed");
+  await tool("Points").click();
   await page.setViewportSize({ width: 1200, height: 900 });
   await page.waitForTimeout(100);
   box = await marker.boundingBox();

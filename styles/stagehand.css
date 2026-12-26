@@ -137,7 +137,7 @@
   pointer-events: none;
 }
 
-.esh-points--placing {
+.esh-points--editing {
   z-index: 60;
   pointer-events: auto;
   cursor: crosshair;
@@ -151,7 +151,6 @@
   gap: 8px;
   height: 20px;
   translate: -10px -50%;
-  pointer-events: auto;
   touch-action: none;
   user-select: none;
 
@@ -168,7 +167,7 @@
   }
 }
 
-button.esh-point { cursor: pointer; }
+button.esh-point { pointer-events: auto; cursor: pointer; }
 
 .esh-point--secret {
   opacity: 0.55;
@@ -225,35 +224,38 @@ button.esh-point { cursor: pointer; }
   p { margin: 0; font-size: 18px; line-height: 1.5; white-space: pre-line; }
 }
 
-/* The GM's bar */
-#esh-bar {
-  position: fixed;
-  z-index: 70;
+/* The GM's tools in the Exalted Scenes sidebar tab */
+.esh-panel {
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 6px;
-  border: 1px solid #6b5836;
-  border-radius: 8px;
-  background: rgb(18 15 12 / 85%);
-  touch-action: none;
+  gap: 6px;
+  max-height: 45%;
+  padding: 10px;
+  overflow-y: auto;
+  border-top: 1px solid #6b5836;
+
+  h3, h4 { margin: 0; }
+  .hint { margin: 0; }
+  button.active { border-color: #f4c95d; color: #f4c95d; }
 }
 
-.esh-bar-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  background: transparent;
-  color: #d9c7a0;
-  cursor: pointer;
+.esh-panel-row {
+  display: flex;
+  gap: 4px;
 
-  &:hover { background: rgb(255 255 255 / 10%); }
-  &.active { border-color: #f4c95d; color: #f4c95d; }
+  > button { flex: 1 1 0; min-width: 0; }
+}
+
+.esh-panel-points {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li { display: flex; align-items: center; gap: 4px; opacity: 0.7; }
+  li.esh-revealed { opacity: 1; }
+  span { flex: 1 1 auto; }
+  button { flex: 0 0 32px; width: 32px; }
 }
 
 /* Dialogs */

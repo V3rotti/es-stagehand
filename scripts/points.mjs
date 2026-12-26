@@ -3,14 +3,15 @@ import { currentSceneId, getView, pictureBox, trackDrag } from "./stage.mjs";
 
 const { DialogV2 } = foundry.applications.api;
 
-/** While this is on, the GM places a new point with a click. */
-let placing = false;
+/** While this is on, the GM sees every point, moves them, and adds one with a click on the picture. */
+let editing = false;
 
-export const isPlacing = () => placing;
+export const isEditing = () => editing;
 
-export function setPlacing(value) {
-  placing = value;
+export function setEditing(value) {
+  editing = value;
   refreshPoints();
+  Hooks.callAll(`${ID}.refreshPanel`);
 }
 
 export function refreshPoints() {
@@ -18,27 +19,28 @@ export function refreshPoints() {
   if ( view ) decoratePoints(view);
 }
 
-const readPoints = sceneId => setting("points")[sceneId] ?? [];
+export const readPoints = sceneId => setting("points")[sceneId] ?? [];
 
 function savePoints(sceneId, points) {
   return game.settings.set(ID, "points", { ...setting("points"), [sceneId]: points });
 }
 
-function changePoint(sceneId, id, data) {
+export function changePoint(sceneId, id, data) {
   return savePoints(sceneId, readPoints(sceneId).map(point => point.id === id ? { ...point, ...data } : point));
 }
 
 /**
- * Draw the points of interest. Players only get the revealed ones.
+ * Draw the points of interest. Everybody sees the revealed ones, and the secret ones only show while the
+ * GM edits them. The list in the sidebar has them all.
  * Points are saved as { id, label, x, y, revealed }, with x and y in percent of the scene picture.
  */
 export function decoratePoints(view) {
   const stage = view.querySelector(".es-player-view");
   if ( !stage ) return;
   const sceneId = currentSceneId(view);
-  const points = readPoints(sceneId).filter(point => game.user.isGM || point.revealed);
+  const points = readPoints(sceneId).filter(point => editing || point.revealed);
   let layer = stage.querySelector(":scope > .esh-points");
-  if ( !points.length && !placing ) return layer?.remove();
+  if ( !points.length && !editing ) return layer?.remove();
   if ( !layer ) {
     layer = document.createElement("div");
     layer.className = "esh-points";
@@ -46,9 +48,9 @@ export function decoratePoints(view) {
     for ( const type of ["pointerdown", "mousedown"] ) layer.addEventListener(type, ev => ev.stopPropagation());
     stage.append(layer);
   }
-  layer.classList.toggle("esh-points--placing", placing);
+  layer.classList.toggle("esh-points--editing", editing);
 
-  const state = JSON.stringify([sceneId, points]);
+  const state = JSON.stringify([sceneId, editing, points]);
   if ( layer.dataset.state !== state ) {
     layer.dataset.state = state;
     layer.replaceChildren(...points.map(point => createMarker(stage, sceneId, point)));
@@ -78,14 +80,14 @@ function toPicture(stage, clientX, clientY) {
 }
 
 function createMarker(stage, sceneId, point) {
-  const marker = document.createElement(game.user.isGM ? "button" : "div");
+  const marker = document.createElement(editing ? "button" : "div");
   marker.className = "esh-point";
   marker.classList.toggle("esh-point--secret", !point.revealed);
   const label = document.createElement("span");
   label.className = "esh-point-label";
   label.textContent = point.label;
   marker.append(label);
-  if ( !game.user.isGM ) return marker;
+  if ( !editing ) return marker;
 
   marker.type = "button";
   marker.dataset.tooltip = t(point.revealed ? "Points.Conceal" : "Points.Reveal");
@@ -113,19 +115,17 @@ function createMarker(stage, sceneId, point) {
 }
 
 async function placePoint(event, stage) {
-  if ( !placing ) return;
+  if ( !editing ) return;
   event.stopPropagation();
   const sceneId = currentSceneId();
   const position = toPicture(stage, event.clientX, event.clientY);
-  setPlacing(false);
-  Hooks.callAll(`${ID}.refreshBar`);
   const result = await askLabel("");
   if ( !result?.label ) return;
   const point = { id: foundry.utils.randomID(), label: result.label, ...position, revealed: false };
   await savePoints(sceneId, [...readPoints(sceneId), point]);
 }
 
-async function editPoint(sceneId, point) {
+export async function editPoint(sceneId, point) {
   const result = await askLabel(point.label, true);
   if ( result?.remove ) await savePoints(sceneId, readPoints(sceneId).filter(({ id }) => id !== point.id));
   else if ( result?.label ) await changePoint(sceneId, point.id, { label: result.label });

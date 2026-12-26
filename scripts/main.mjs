@@ -1,7 +1,7 @@
 import { DESK_ID, ID, PLAYER_VIEW } from "./constants.mjs";
 import { applyStageClasses, registerSettings } from "./settings.mjs";
 import { attachDesk } from "./desk.mjs";
-import { initBar, refreshBar } from "./bar.mjs";
+import { initPanel, refreshPanel } from "./panel.mjs";
 import { applyNight, initBattle } from "./links.mjs";
 import { applyParty } from "./party.mjs";
 import { decoratePoints, refreshPoints } from "./points.mjs";
@@ -19,7 +19,7 @@ Hooks.once("ready", () => {
   initPortraits();
   initStatus();
   initBattle();
-  initBar();
+  initPanel();
   window.addEventListener("resize", refreshPoints);
   watchStage();
   const desk = foundry.applications.instances.get(DESK_ID);
@@ -39,9 +39,9 @@ function watchStage() {
   const refresh = () => {
     queued = false;
     const view = document.querySelector(PLAYER_VIEW);
-    if ( !view ) return refreshBar();
+    if ( !view ) return refreshPanel();
     const steps = [
-      decorateShops, applyParty, decoratePortraits, applyNight, decoratePoints, applyStatus, applySpeaking, refreshBar
+      decorateShops, applyParty, decoratePortraits, applyNight, decoratePoints, applyStatus, applySpeaking, refreshPanel
     ];
     for ( const run of steps ) {
       try {

@@ -62,14 +62,6 @@
       "visibility": "Show or hide for players"
     },
     "Save": "Save",
-    "Bar": {
-      "Party": "Who's here tonight",
-      "Points": "Place a point of interest",
-      "Night": "Day or night",
-      "Battle": "To battle",
-      "Back": "Back to the scene",
-      "Links": "Link night picture and battlemap"
-    },
     "Party": {
       "Title": "Who's here tonight?",
       "Online": "Tick the players who are online",
@@ -79,8 +71,9 @@
       "Title": "Point of interest",
       "Placeholder": "Short and simple, like: locked chest",
       "Remove": "Delete",
-      "Reveal": "Click to show it to the players, right-click to edit",
-      "Conceal": "Click to hide it from the players, right-click to edit"
+      "Reveal": "Show to the players",
+      "Conceal": "Hide from the players",
+      "Edit": "Rename or delete"
     },
     "Links": {
       "Title": "Links for {name}",
@@ -91,6 +84,20 @@
       "BattleNone": "None",
       "Text": "Where the fight happens (shown to the players)",
       "TextPlaceholder": "One or two short sentences"
+    },
+    "Panel": {
+      "Title": "Stagehand",
+      "Party": "Who's here tonight",
+      "PartyAbsent": "Who's here tonight ({count} away)",
+      "Scene": "Scene on stage",
+      "NoScene": "The tools for a scene appear here while it is live or in the preview.",
+      "Night": "Night",
+      "Battle": "To battle",
+      "Back": "Back to the scene",
+      "Links": "Links",
+      "Points": "Edit points of interest",
+      "PointsDone": "Finish editing",
+      "PointsHint": "Click the picture to add a point, or drag a point to move it."
     }
   }
 }
