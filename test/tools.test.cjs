@@ -126,14 +126,31 @@ window.Hooks={once:(n,f)=>(hooks[n]??=[]).push(f),on:(n,f)=>(hooks[n]??=[]).push
   await tool("Night").click();
   await page.waitForSelector(".esh-night", { state: "detached" });
 
-  // To battle and back
+  // To battle and back. The covered stage has no size, and redraws there must not move the portraits.
+  await page.evaluate(() => {
+    const portrait = document.createElement("div");
+    portrait.className = "es-pv-character";
+    portrait.dataset.id = "npc";
+    portrait.innerHTML = "<div class=es-pv-portrait style='width:100px;height:150px'></div>";
+    document.querySelector(".es-pv-cast").append(portrait);
+  });
+  await page.evaluate("game.settings.set('', 'portraits', { day: { npc: { x: 60, y: 40, scale: 1 } } })");
+  const npc = async () => { const b = await page.locator("[data-id=npc]").boundingBox(); return b && [b.x + b.width / 2, b.y + b.height / 2].map(Math.round); };
+  await page.waitForTimeout(100);
+  assert.deepEqual(await npc(), [960, 360]);
   await tool("Battle").click();
   await page.waitForSelector("#esh-battle-card");
   assert.match(await page.locator("#esh-battle-card").innerText(), /Road Battle\s+The road is narrow\./);
   assert(!(await page.locator("#exalted-scenes-player-view").isVisible()));
   assert.equal(await page.evaluate("game.scenes.active.id"), "map");
+  await page.evaluate("document.querySelector('.es-pv-cast').append(document.createElement('i'))");
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await page.waitForTimeout(100);
   await tool("Back").click();
   await page.waitForFunction("game.scenes.active.id === 'land'");
+  await page.waitForTimeout(100);
+  assert.deepEqual(await npc(), [720, 360], "the portrait returns to its place, also on a resized stage");
+  await page.setViewportSize({ width: 1600, height: 900 });
   assert(await page.locator("#exalted-scenes-player-view").isVisible());
   await tool("Battle").click();
   await page.waitForFunction("store.battle.active");
