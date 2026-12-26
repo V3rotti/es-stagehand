@@ -1,18 +1,16 @@
 /*
- * Reads the StreamKit voice overlay. Its class names end in a build hash, so only the stable part is
- * matched. The Discord user ID is taken from the avatar address: /avatars/<user id>/<picture>.
+ * Reads the StreamKit voice overlay. Each person is a list item with their Discord user ID. Some class
+ * names end in a build hash, so only the stable part is matched.
  */
 const HEARTBEAT_MS = 5000;
 let last = "";
 
 function readUsers() {
   const users = new Map();
-  for ( const avatar of document.querySelectorAll("img[src*='/avatars/']") ) {
-    const id = avatar.src.match(/\/(?:avatars|users)\/(\d{15,21})\//)?.[1];
-    if ( !id ) continue;
-    const row = avatar.closest("li, [class*='voiceState' i], [class*='voice_state' i]") ?? avatar.parentElement;
+  for ( const row of document.querySelectorAll("[data-userid]") ) {
+    const id = row.dataset.userid;
     const name = row.querySelector("[class*='name' i]")?.textContent.trim() || id;
-    const speaking = [avatar, row].some(element => /speaking/i.test(element.getAttribute("class") ?? ""));
+    const speaking = [row, ...row.querySelectorAll("img")].some(element => /speaking/i.test(element.getAttribute("class") ?? ""));
     users.set(id, { id, name, speaking });
   }
   return [...users.values()];
@@ -28,7 +26,7 @@ function report(force = false) {
 
 new MutationObserver(() => report()).observe(document.documentElement, {
   attributes: true,
-  attributeFilter: ["class", "src"],
+  attributeFilter: ["class", "data-userid"],
   childList: true,
   subtree: true
 });

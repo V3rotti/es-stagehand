@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Stagehand Discord Link",
   "description": "Tells your Foundry tab who is speaking in your Discord voice channel, using Discord's StreamKit overlay page.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "host_permissions": [
     "https://*.forge-vtt.com/*",
     "http://localhost/*"
