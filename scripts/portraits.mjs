@@ -56,6 +56,8 @@ function change(view, characterId, data) {
 }
 
 function writeStyles(view, elements) {
+  // A covered stage has no size to measure, so the portraits keep their places until it is back.
+  if ( !view.getBoundingClientRect().width ) return;
   const scene = placements[currentSceneId(view)] ?? {};
   const rules = [];
   const placed = [];

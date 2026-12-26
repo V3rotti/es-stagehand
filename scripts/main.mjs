@@ -58,14 +58,18 @@ function watchStage() {
   };
 
   const stage = new MutationObserver(queue);
+  // Portraits and points are placed by the size of the stage, which it only has while it is visible.
+  const size = new ResizeObserver(queue);
   let watched = null;
   const watchView = () => {
     const view = document.querySelector(PLAYER_VIEW);
     if ( view === watched ) return;
     stage.disconnect();
+    size.disconnect();
     watched = view;
     if ( !view ) return queue();
     stage.observe(view, { childList: true, subtree: true });
+    size.observe(view);
     queue();
   };
   new MutationObserver(watchView).observe(document.body, { childList: true });
