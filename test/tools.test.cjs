@@ -14,7 +14,9 @@ body{margin:0} #exalted-scenes-player-view,.es-player-view,.es-pv-background,.es
 const store={}, hooks={}; window.calls=[]; window.answer=null;
 class Field{constructor(o){this.initial=o?.initial??{}}}
 class List{constructor(){this.initial=[]}}
-window.foundry={utils:{debounce:f=>f,randomID:()=>"p"+Math.random(),deepClone:o=>structuredClone(o)},data:{fields:{ArrayField:List,BooleanField:Field,ColorField:Field,NumberField:Field,ObjectField:Field,StringField:Field}},
+window.CONFIG={statusEffects:["poisoned","dead","blinded"].map(id=>({id,img:"/"+id+".svg"}))};
+window.Sequencer={Database:{entryExists:p=>p.startsWith("jb2a.icon"),getAllFileEntries:p=>["/"+p+".webm"]}};
+window.foundry={helpers:{media:{VideoHelper:{hasVideoExtension:p=>/\.webm$/.test(p)}}},utils:{getRoute:p=>"/"+p,debounce:f=>f,randomID:()=>"p"+Math.random(),deepClone:o=>structuredClone(o)},data:{fields:{ArrayField:List,BooleanField:Field,ColorField:Field,NumberField:Field,ObjectField:Field,StringField:Field}},
  applications:{instances:new Map(),api:{ApplicationV2:class{},DialogV2:{prompt:async o=>(calls.push(o),answer),wait:async o=>(calls.push(o),answer)}}}};
 const effects={a:[],b:[],c:[],d:[]};
 const actors=Object.fromEntries("abcd".split("").map(id=>[id,{id,type:'character',hasPlayerOwner:true,statuses:new Set(),appliedEffects:effects[id],system:{attributes:{hp:{value:20,max:20}}}}]));
@@ -57,10 +59,10 @@ window.Hooks={once:(n,f)=>(hooks[n]??=[]).push(f),on:(n,f)=>(hooks[n]??=[]).push
   }, svg("tan", 1600, 1800));
   await draw();
   const tool = key => page.locator(`#tab .esh-panel [data-tool=${key}]`);
-  await tool("Night").waitFor();
+  await tool("Battle").waitFor();
   assert.equal(await page.locator("#tab .esh-panel button").count(), 5);
   await page.evaluate(() => document.querySelector("#tab").replaceChildren("ES again"));
-  await tool("Night").waitFor();
+  await tool("Battle").waitFor();
   const middle = async id => { const b = await page.locator(`[data-id=${id}]`).boundingBox(); return b && Math.round(b.x + b.width / 2); };
 
   // Party: absent characters disappear and the rest close the gap.
@@ -106,25 +108,43 @@ window.Hooks={once:(n,f)=>(hooks[n]??=[]).push(f),on:(n,f)=>(hooks[n]??=[]).push
   assert.equal(Math.round(box.x + 10), 300, "the point stays on the same spot of the picture");
   await page.setViewportSize({ width: 1600, height: 900 });
 
-  // Status looks
-  const filter = id => page.locator(`[data-id=${id}] .es-pv-hero-visual`).evaluate(e => getComputedStyle(e).filter);
-  assert.equal(await filter("a"), "none");
-  await page.evaluate("actors.a.system.attributes.hp.value = 5; actors.d.statuses.add('dead'); effects.c.push({ name: 'Contamination Level 1' }); Hooks.call('updateActor')");
-  assert.match(await filter("a"), /sepia/);
-  assert.match(await filter("d"), /grayscale\(1\)/);
-  assert.match(await filter("c"), /drop-shadow/);
-  assert.equal(await filter("b"), "none");
+  // Conditions: symbols from JB2A, or the icon of the condition where there is none.
+  const symbols = id => page.locator(`[data-id=${id}] > .esh-status > *`).evaluateAll(list => list.map(e => `${e.tagName} ${e.getAttribute("src")}`));
+  assert.deepEqual(await symbols("a"), []);
+  await page.evaluate("actors.a.system.attributes.hp.value = 5; actors.a.statuses.add('poisoned').add('blinded').add('thinking'); actors.d.statuses.add('dead'); effects.c.push({ name: 'Contamination Level 1' }); Hooks.call('updateActor')");
+  assert.deepEqual(await symbols("a"), ["VIDEO /jb2a.icon.poison.dark_green.webm", "IMG /blinded.svg", "VIDEO /jb2a.icon.drop.red.webm"]);
+  assert.deepEqual(await symbols("c"), ["VIDEO /jb2a.icon.poison.purple.webm"]);
+  assert.deepEqual(await symbols("b"), []);
+  assert.match(await page.locator("[data-id=d] .es-pv-hero-visual").evaluate(e => getComputedStyle(e).filter), /grayscale\(1\)/);
 
-  // Night: the first click darkens, a linked picture covers the day picture.
+  // Night: the button only exists for a scene with a night picture, which is chosen in the scene editor.
+  assert.equal(await tool("Night").count(), 0);
+  await page.evaluate(() => {
+    const element = document.createElement("form");
+    element.id = "editor";
+    element.style.cssText = "position:fixed;top:0;left:0;z-index:300;background:#fff";
+    element.innerHTML = "<div class=es-scene-editor__panel--scene><section class=es-scene-editor__section><input name=background></section></div><button type=button data-action=save>Save</button>";
+    document.body.append(element);
+    Hooks.call("renderApplicationV2", { sceneId: "day", element });
+  });
+  const night = `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>`;
+  await page.locator(".esh-night-field input").fill(night);
+  await page.locator(".esh-night-field input").blur();
+  assert.equal(await page.evaluate("store.sceneLinks.day"), undefined, "nothing is saved before the scene is");
+  await page.locator("[data-action=save]").click();
+  await page.waitForFunction("store.sceneLinks.day?.night");
+  await page.evaluate("document.querySelector('#editor').remove()");
   await tool("Night").click();
-  await page.waitForFunction("store.night === true && store.sceneLinks.day.night === 'tint'");
-  assert(await page.evaluate("document.querySelector('.esh-night-tint') !== null"));
-  await page.evaluate("answer = { night: 'nite', battle: 'map', text: 'The road is narrow.' }");
-  await tool("Links").click();
   await page.waitForSelector(".esh-night");
-  assert.equal(await page.locator(".esh-night-tint").count(), 0);
+  assert.equal(await page.locator(".esh-night").getAttribute("src"), night);
   await tool("Night").click();
   await page.waitForSelector(".esh-night", { state: "detached" });
+  await page.evaluate("game.settings.set('', 'sceneLinks', { day: { night: 'nite' } })");
+  await page.waitForTimeout(50);
+  assert.equal(await tool("Night").count(), 1, "a linked scene from v1.2 still works");
+  await page.evaluate("answer = { battle: 'map', text: 'The road is narrow.' }");
+  await tool("Links").click();
+  await page.waitForFunction("store.sceneLinks.day.battle === 'map' && store.sceneLinks.day.night === 'nite'");
 
   // To battle and back. The covered stage has no size, and redraws there must not move the portraits.
   await page.evaluate(() => {

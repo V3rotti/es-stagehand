@@ -18,7 +18,7 @@
       },
       "portraitSize": {
         "Name": "Portrait size",
-        "Hint": "How big portraits are by default, compared with the size set in Exalted Scenes. Free composition is not affected."
+        "Hint": "How big portraits are by default, compared with the size set in Exalted Scenes. Free composition is not affected. Turn the mouse wheel over a portrait to resize only that one."
       },
       "shopButton": {
         "Name": "Shop button on characters",
@@ -38,7 +38,7 @@
       },
       "statusLooks": {
         "Name": "Show conditions on characters",
-        "Hint": "A light filter shows conditions such as poisoned, frightened, unconscious or below half hit points.",
+        "Hint": "A symbol above the head shows conditions such as poisoned, frightened, contaminated or below half hit points. The animated symbols come from JB2A.",
         "Off": "Off",
         "Party": "Player characters only",
         "All": "All characters with a linked actor"
@@ -76,10 +76,7 @@
       "Edit": "Rename or delete"
     },
     "Links": {
-      "Title": "Links for {name}",
-      "Night": "At night",
-      "NightNone": "No change",
-      "NightTint": "Darken this picture",
+      "Title": "Battle for {name}",
       "Battle": "Battlemap",
       "BattleNone": "None",
       "Text": "Where the fight happens (shown to the players)",
@@ -94,10 +91,19 @@
       "Night": "Night",
       "Battle": "To battle",
       "Back": "Back to the scene",
-      "Links": "Links",
+      "Links": "Battle setup",
       "Points": "Edit points of interest",
       "PointsDone": "Finish editing",
-      "PointsHint": "Click the picture to add a point, or drag a point to move it."
+      "PointsHint": "Click the picture to add a point, or drag a point to move it.",
+      "Atmosphere": "Atmosphere"
+    },
+    "Night": {
+      "Picture": "Night Picture",
+      "None": "No night picture",
+      "Hint": "Stagehand: the Night button in the sidebar switches to this picture.",
+      "SaveFirst": "Stagehand: save the new scene first, then add its night picture.",
+      "Browse": "Choose a picture or video",
+      "Clear": "Remove the night picture"
     }
   }
 }

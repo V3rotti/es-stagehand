@@ -2,7 +2,8 @@ import { DESK_ID, ID, PLAYER_VIEW } from "./constants.mjs";
 import { applyStageClasses, registerSettings } from "./settings.mjs";
 import { attachDesk } from "./desk.mjs";
 import { initPanel, refreshPanel } from "./panel.mjs";
-import { applyNight, initBattle } from "./links.mjs";
+import { initBattle } from "./battle.mjs";
+import { applyNight, initNight } from "./night.mjs";
 import { applyParty } from "./party.mjs";
 import { decoratePoints, refreshPoints } from "./points.mjs";
 import { decoratePortraits, initPortraits } from "./portraits.mjs";
@@ -19,6 +20,7 @@ Hooks.once("ready", () => {
   initPortraits();
   initStatus();
   initBattle();
+  initNight();
   initPanel();
   window.addEventListener("resize", refreshPoints);
   watchStage();

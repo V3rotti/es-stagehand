@@ -1,5 +1,7 @@
-import { ID, exalted, setting, t } from "./constants.mjs";
-import { endBattle, openLinksDialog, readLinks, startBattle, toggleNight } from "./links.mjs";
+import { ID, exalted, readLinks, setting, t } from "./constants.mjs";
+import { openAtmosphere } from "./atmosphere.mjs";
+import { endBattle, openLinksDialog, startBattle } from "./battle.mjs";
+import { nightPicture, toggleNight } from "./night.mjs";
 import { openPartyDialog } from "./party.mjs";
 import { changePoint, editPoint, isEditing, readPoints, setEditing } from "./points.mjs";
 import { currentSceneId } from "./stage.mjs";
@@ -59,6 +61,7 @@ function readState() {
     name: sceneId ? exalted()?.scenes?.get(sceneId)?.name ?? "" : "",
     absent: setting("absent").length,
     night: setting("night"),
+    hasNight: Boolean(nightPicture(sceneId)),
     inBattle: Boolean(setting("battle").active),
     hasBattle: Boolean(readLinks(sceneId).battle),
     editing: isEditing(),
@@ -66,7 +69,7 @@ function readState() {
   };
 }
 
-function draw({ sceneId, name, absent, night, inBattle, hasBattle, editing, points }) {
+function draw({ sceneId, name, absent, night, hasNight, inBattle, hasBattle, editing, points }) {
   const title = document.createElement("h3");
   title.textContent = t("Panel.Title");
   const party = createButton("Party", "fa-users", openPartyDialog, {
@@ -81,9 +84,10 @@ function draw({ sceneId, name, absent, night, inBattle, hasBattle, editing, poin
   const tools = document.createElement("div");
   tools.className = "esh-panel-row";
   tools.append(
-    createButton("Night", "fa-moon", toggleNight, { active: night }),
+    createButton("Atmosphere", "fa-cloud-bolt", openAtmosphere),
+    ...(hasNight ? [createButton("Night", "fa-moon", toggleNight, { active: night })] : []),
     createButton("Battle", "fa-swords", startBattle, { active: hasBattle }),
-    createButton("Links", "fa-link", openLinksDialog)
+    createButton("Links", "fa-gear", openLinksDialog)
   );
   const edit = createButton("Points", "fa-location-dot", () => setEditing(!isEditing()), {
     label: t(editing ? "Panel.PointsDone" : "Panel.Points"),
