@@ -6,7 +6,7 @@ const MESSAGE_SOURCE = "es-stagehand-discord";
 const HOLD_MS = 400;
 /**
  * Without news the highlight is cleared. The extension reports every 5 seconds, but Chrome slows a
- * hidden StreamKit tab down to once a minute.
+ * tab in the background down to once a minute.
  */
 const STALE_MS = 75_000;
 const RESTING = /(^|[-_ ])(neutral|normal)$/i;

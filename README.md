@@ -35,17 +35,20 @@ Only the GM needs this setup. It needs the Discord desktop app and a Chromium br
 
 1. Download `discord-link-extension.zip` from the latest release and unpack it.
 2. Open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and pick the `chrome-extension` folder.
-3. Open [Discord StreamKit](https://streamkit.discord.com/overlay), choose **Install for OBS**, allow it in Discord, and open the **Voice Widget** tab. Pick your server and voice channel, then open the URL shown there in its own browser window.
-4. Reload Foundry, join the voice channel, and open **Module Settings > Stagehand > Link Players**. Pick a character for each person.
+3. Open [Discord StreamKit](https://streamkit.discord.com/overlay), choose **Install for OBS**, allow it in Discord, and open the **Voice Widget** tab. Pick your server and voice channel, then open the URL shown there in a new tab once. The extension remembers the channel, and you can close the tab.
+4. Reload Foundry. Chrome asks once whether Foundry may access your local network. Allow it, because that is how the overlay reaches the Discord app.
+5. Join the voice channel and open **Module Settings > Stagehand > Link Players**. Pick a character for each person.
 
-Keep the StreamKit window open during the session. The extension reads who is in the channel and who is speaking, and passes that only to your Foundry tab. It never handles the audio.
+From then on the overlay loads out of sight inside your Foundry tab. To use another voice channel, open its StreamKit URL once.
+
+The extension reads who is in the channel and who is speaking, and passes that only to your Foundry tab. It never handles the audio. StreamKit normally refuses to load inside another page. The extension lifts that for its voice overlay on The Forge and `localhost` only.
 
 For a speaking pose, add a pose named `Speaking` to a character in Exalted Scenes. It replaces the neutral pose while the player talks. Poses such as Furious stay as they are.
 
-If you host Foundry somewhere other than The Forge or `localhost`, add your address to `chrome-extension/manifest.json` and `chrome-extension/background.js`.
+If you host Foundry somewhere other than The Forge or `localhost`, add your address to `manifest.json`, `background.js` and `rules.json` in the `chrome-extension` folder.
 
 ## Development
 
-`node test/stage.test.cjs`, `node test/tools.test.cjs` and `node test/extension.test.cjs` run the checks. They need Playwright with Chromium.
+`node test/stage.test.cjs`, `node test/tools.test.cjs`, `node test/extension.test.cjs` and `node test/overlay.test.cjs` run the checks. They need Playwright with Chromium, and the last one also needs OpenSSL and the free port 6463.
 
 To release, publish a GitHub release with a tag such as `v1.1.0`. The workflow attaches the files.
