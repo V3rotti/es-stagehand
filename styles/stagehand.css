@@ -147,7 +147,9 @@
     object-fit: contain;
   }
 
-  > img { padding: 3vh; filter: drop-shadow(0 0 4px #000) drop-shadow(0 0 8px #000); }
+  /* The flames only fill the middle of their video. */
+  > video[src*="flames" i] { scale: 2; }
+  > img { padding: 2vh; filter: drop-shadow(0 0 4px #000) drop-shadow(0 0 8px #000); }
 }
 
 /* The top edge of a portrait can be close to the edge of the screen. */

@@ -16,7 +16,7 @@ class Field{constructor(o){this.initial=o?.initial??{}}}
 class List{constructor(){this.initial=[]}}
 window.CONFIG={statusEffects:["poisoned","dead","blinded"].map(id=>({id,img:"/"+id+".svg"}))};
 window.Sequencer={Database:{entryExists:p=>p.startsWith("jb2a.icon"),getAllFileEntries:p=>["/"+p+".webm"]}};
-window.foundry={helpers:{media:{VideoHelper:{hasVideoExtension:p=>/\.webm$/.test(p)}}},utils:{getRoute:p=>"/"+p,debounce:f=>f,randomID:()=>"p"+Math.random(),deepClone:o=>structuredClone(o)},data:{fields:{ArrayField:List,BooleanField:Field,ColorField:Field,NumberField:Field,ObjectField:Field,StringField:Field}},
+window.foundry={helpers:{media:{VideoHelper:{hasVideoExtension:p=>/\.webm$/.test(p)}}},utils:{debounce:f=>f,randomID:()=>"p"+Math.random(),deepClone:o=>structuredClone(o)},data:{fields:{ArrayField:List,BooleanField:Field,ColorField:Field,NumberField:Field,ObjectField:Field,StringField:Field}},
  applications:{instances:new Map(),api:{ApplicationV2:class{},DialogV2:{prompt:async o=>(calls.push(o),answer),wait:async o=>(calls.push(o),answer)}}}};
 const effects={a:[],b:[],c:[],d:[]};
 const actors=Object.fromEntries("abcd".split("").map(id=>[id,{id,type:'character',hasPlayerOwner:true,statuses:new Set(),appliedEffects:effects[id],system:{attributes:{hp:{value:20,max:20}}}}]));
