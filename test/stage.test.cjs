@@ -10,6 +10,7 @@ body{margin:0} #exalted-scenes-player-view{position:fixed;inset:0}
 .es-pv-character--hero{position:absolute;left:var(--char-x);bottom:0;transform:translateX(-50%)}
 .es-pv-hero-visual{position:relative;display:flex;align-items:flex-end;justify-content:center}
 .es-pv-hero-sprite{display:block;height:65vh;width:auto;transform:scale(var(--char-scale,1));transform-origin:center bottom}
+.es-pv-cast{position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-start} .es-pv-character{position:relative} .es-pv-portrait{width:80px;height:110px;background:gold}
 .es-hero-toolbar{position:absolute;width:383px;height:49px;transform:translateX(-50%)}
 .es-pv-character--hero>.es-hero-toolbar:popover-open{position:fixed;top:auto;right:auto;left:anchor(center);bottom:calc(anchor(bottom) + 52px);margin:0}
 .es-pv-portrait-actions{position:absolute;left:50%;inset-block-start:0;opacity:0;pointer-events:none}
@@ -20,11 +21,11 @@ body{margin:0} #exalted-scenes-player-view{position:fixed;inset:0}
 <script>
 const store={}, hooks={}; window.calls=[];
 class Field{constructor(o){this.initial=o?.initial??{}}}
-window.foundry={data:{fields:{BooleanField:Field,ColorField:Field,ObjectField:Field,StringField:Field}},applications:{instances:new Map(),api:{ApplicationV2:class{}}}};
+window.foundry={utils:{deepClone:o=>structuredClone(o)},data:{fields:{BooleanField:Field,ColorField:Field,NumberField:Field,ObjectField:Field,StringField:Field}},applications:{instances:new Map(),api:{ApplicationV2:class{}}}};
 const chars={eren:{id:'eren',actorId:'A1',states:{}},mada:{id:'mada',actorId:'A2',heroStates:{'base-neutral':{img:"${px("red")}",label:'Neutral'},'base-speaking':{img:"${px("lime")}",label:'Speaking'}}}};
-const mods={'exalted-scenes':{active:true,api:{characters:{get:i=>chars[i],getAll:()=>Object.values(chars)}}},'the-stockpile':{active:true,api:{shopsForActor:a=>a.id==='A1'?[{id:'s',open:false}]:[],openShopForActor:async a=>calls.push(a.id)}}};
+const mods={'exalted-scenes':{active:true,api:{characters:{get:i=>chars[i],getAll:()=>Object.values(chars)},broadcast:{getActiveSceneId:()=>'scene1'}}},'the-stockpile':{active:true,api:{shopsForActor:a=>a.id==='A1'?[{id:'s',open:false}]:[],openShopForActor:async a=>calls.push(a.id)}}};
 window.game={modules:{get:i=>mods[i]},user:{isGM:true},actors:{get:id=>({id})},i18n:{format:k=>k},socket:{on(){},emit:(c,d)=>calls.push(d)},
- settings:{register:(m,k,d)=>store[k]??=d.type.initial,registerMenu(){},get:(m,k)=>store[k],set:async(m,k,v)=>{store[k]=v}}};
+ settings:{settings:new Map(),register:(m,k,d)=>store[k]??=d.type.initial,registerMenu(){},get:(m,k)=>store[k],set:async(m,k,v)=>{store[k]=v}}};
 window.ui={notifications:{error(){}}}; window.store=store;
 window.Hooks={once:(n,f)=>(hooks[n]??=[]).push(f),on:(n,f)=>(hooks[n]??=[]).push(f),call:(n,...a)=>hooks[n]?.forEach(f=>f(...a))};
 </script><script type=module>import '/scripts/main.mjs'; Hooks.call('init'); store.speakers={'111':'mada'}; Hooks.call('ready'); window.ok=true</script>`;
@@ -38,11 +39,12 @@ window.Hooks={once:(n,f)=>(hooks[n]??=[]).push(f),on:(n,f)=>(hooks[n]??=[]).push
   }).listen(0);
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+  page.setDefaultTimeout(5000);
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
   page.on("console", m => m.type() === "error" && !/404/.test(m.text()) && errors.push(m.text()));
   await page.goto(`http://localhost:${server.address().port}/`);
-  await page.waitForFunction("window.ok");
+  await page.waitForFunction("window.ok", null, { timeout: 5000 }).catch(() => assert.fail(`module did not start: ${errors}`));
 
   // Characters appear after the module is ready, as they do when a scene goes live.
   await page.evaluate(src => {
@@ -64,6 +66,40 @@ window.Hooks={once:(n,f)=>(hooks[n]??=[]).push(f),on:(n,f)=>(hooks[n]??=[]).push
   await page.locator("[data-id=eren]").hover();
   await page.locator(".esh-shop-button").click();
   assert.deepEqual(await page.evaluate("calls"), ["A1"]);
+
+  // Portraits: bigger by default, movable, resizable and hideable. The redraw keeps the placement.
+  const draw = () => page.evaluate(() => {
+    document.querySelector(".es-pv-cast")?.remove();
+    document.querySelector("#exalted-scenes-player-view").insertAdjacentHTML("beforeend", `<div class=es-pv-cast data-preset=top-center><div class=es-pv-character data-id=npc onclick="calls.push('emotion')"><div class=es-pv-portrait></div></div></div>`);
+  });
+  await draw();
+  const npc = page.locator("[data-id=npc]");
+  await npc.locator(".esh-portrait-tools").waitFor({ state: "attached" });
+  let at = await npc.boundingBox();
+  assert.equal(Math.round(at.width), 128);
+  await page.mouse.move(at.x + 20, at.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(at.x + 320, at.y + 220, { steps: 5 });
+  await page.mouse.up();
+  let moved = await npc.boundingBox();
+  assert(Math.abs(moved.x - at.x - 300) < 2 && Math.abs(moved.y - at.y - 200) < 2, `portrait follows the pointer: ${JSON.stringify({ at, moved })}`);
+  assert.deepEqual(await page.evaluate("calls"), ["A1"], "a drag is not a click");
+  await npc.locator(".esh-portrait-larger").click();
+  assert.equal(Math.round((await npc.boundingBox()).width), 147);
+  await npc.locator(".esh-portrait-visibility").click();
+  await page.waitForFunction("store.portraits.scene1?.npc?.hidden === true");
+  await draw();
+  await page.waitForFunction(() => getComputedStyle(document.querySelector("[data-id=npc] .es-pv-portrait")).opacity === "0.4");
+  moved = await npc.boundingBox();
+  assert.equal(Math.round(moved.width), 147);
+  await npc.click({ position: { x: 20, y: 20 } });
+  assert.deepEqual(await page.evaluate("calls"), ["A1", "emotion"], "a plain click still works");
+  await npc.locator(".esh-portrait-reset").click();
+  assert(Math.abs((await npc.boundingBox()).x - at.x) < 2, "reset puts it back in the row");
+  await page.evaluate(() => { game.user.isGM = false; });
+  await draw();
+  await page.waitForFunction(() => getComputedStyle(document.querySelector("[data-id=npc]")).display === "none");
+  await page.evaluate(() => { game.user.isGM = true; document.querySelector(".es-pv-cast").remove(); });
 
   const talk = speaking => page.evaluate(s => window.postMessage({ source: "es-stagehand-discord", users: [{ id: "111", name: "Tony", speaking: s }] }, location.origin), speaking);
   const src = () => page.locator("[data-id=mada] img").getAttribute("src");

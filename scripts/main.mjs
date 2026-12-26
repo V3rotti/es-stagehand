@@ -1,6 +1,7 @@
 import { DESK_ID, ID, PLAYER_VIEW } from "./constants.mjs";
 import { applyStageClasses, registerSettings } from "./settings.mjs";
 import { attachDesk } from "./desk.mjs";
+import { decoratePortraits, initPortraits } from "./portraits.mjs";
 import { decorateShops } from "./shop.mjs";
 import { applySpeaking, initSpeaking } from "./speaking.mjs";
 
@@ -10,6 +11,7 @@ Hooks.once("ready", () => {
   if ( !game.modules.get("exalted-scenes")?.active ) return;
   applyStageClasses();
   initSpeaking();
+  initPortraits();
   watchStage();
   const desk = foundry.applications.instances.get(DESK_ID);
   if ( desk?.element ) attachDesk(desk.element);
@@ -29,7 +31,7 @@ function watchStage() {
     queued = false;
     const view = document.querySelector(PLAYER_VIEW);
     if ( !view ) return;
-    for ( const run of [decorateShops, applySpeaking] ) {
+    for ( const run of [decorateShops, decoratePortraits, applySpeaking] ) {
       try {
         run(view);
       } catch ( err ) {
