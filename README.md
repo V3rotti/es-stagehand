@@ -1,33 +1,124 @@
 # Stagehand for Exalted Scenes
 
-An unofficial add-on for [Exalted Scenes](https://foundryvtt.com/packages/exalted-scenes) by Wand & Widgets, for Foundry VTT v14. It runs beside Exalted Scenes and contains none of its code. You need your own copy of Exalted Scenes.
+[![Latest release](https://img.shields.io/github/v/release/V3rotti/es-stagehand)](https://github.com/V3rotti/es-stagehand/releases/latest) ![Foundry VTT v14](https://img.shields.io/badge/Foundry%20VTT-v14-orange) [![License: MIT](https://img.shields.io/github/license/V3rotti/es-stagehand)](LICENSE)
+
+Stagehand is an unofficial add-on for [Exalted Scenes](https://foundryvtt.com/packages/exalted-scenes) by Wand & Widgets. It gives the GM more control while a scene is live: place and hide NPCs, leave out absent players, reveal points of interest, switch to a battlemap and back, and light up whoever is talking on Discord.
+
+It is made for theater of the mind games that use Exalted Scenes as their main view and battlemaps only for fights.
+
+**Contents:** [Overview](#overview) · [Features](#features) · [Requirements](#requirements) · [Install](#install) · [Settings](#settings) · [Discord speaking highlight](#discord-speaking-highlight) · [Scope and limits](#scope-and-limits) · [Development](#development)
+
+## Overview
+
+| Feature | What it does | Where you find it |
+| --- | --- | --- |
+| [Movable portraits](#portraits-and-sprites) | Drag, resize and hide NPC portraits | On the portrait |
+| [Sprite fixes](#portraits-and-sprites) | Clickable area and buttons stay at the sprite | Automatic |
+| [Condition symbols](#condition-symbols) | Shows poisoned, frightened and more above the head | Automatic |
+| [Speaking highlight](#speaking-highlight) | Characters glow while their player talks on Discord | Automatic after setup |
+| [Shop button](#shop-button) | Opens a merchant's Stockpile shop | On the character |
+| [Who's here tonight](#whos-here-tonight) | Leaves out absent characters in every scene | Sidebar |
+| [Atmosphere](#atmosphere) | Edits the atmosphere of the live scene | Sidebar |
+| [Alternate picture](#alternate-picture) | Switches to a second picture, such as the same place at night | Sidebar and scene editor |
+| [To battle](#to-battle) | Goes to the battlemap and back to the scene | Sidebar |
+| [Points of interest](#points-of-interest) | Labels on the picture that you reveal one by one | Sidebar |
+| [Resizable Directing Desk](#resizable-directing-desk) | Movable lines between the columns | Directing Desk |
+
+"Sidebar" is the **Stagehand** section at the end of the Exalted Scenes sidebar tab. Only the GM sees it. The tools for a scene appear there while a scene is live or in the preview.
 
 ## Features
 
-- **Resizable Directing Desk.** Drag the lines between Scenes, Characters and Controls. Double-click a line to reset it. Each browser remembers its own layout.
-- **Control buttons at the character.** Brings the drag, scale and flip buttons back from the top left corner.
-- **Sprite-sized characters.** The clickable area of a half sprite follows the size of the sprite.
-- **Movable portraits.** In a live scene or a preview, the GM drags portraits anywhere, resizes them with the mouse wheel and hides them from the players. Half-body sprites stay at the bottom. The placement is saved for each scene. Free composition keeps the controls of Exalted Scenes, and only gets the hide button.
-- **Who's here tonight.** Untick absent characters once, and they are left out of every scene. The remaining half-body sprites close the gaps.
-- **Points of interest.** Click a spot on the scene picture and give it a short label. It stays secret until the GM reveals it in the list in the sidebar.
-- **Conditions.** A symbol above the head shows conditions such as poisoned, frightened, contaminated or below half hit points. With JB2A and Sequencer installed, most symbols are animated.
-- **To battle.** Opens the linked battlemap and shows the players a short description. The scene waits underneath and comes back exactly as it was.
-- **Alternate picture.** Choose a second picture in the scene editor of Exalted Scenes, for example the same place at night. The sidebar then gets a button that switches to it and keeps the cast in place. Each scene remembers which picture it shows.
-- **Atmosphere.** Opens the atmosphere of the live scene from the sidebar. Saving applies it at once and keeps it with the scene.
-- **Shop button.** A character whose linked actor is the merchant of a [Stockpile](https://foundryvtt.com/packages/the-stockpile) shop gets a shop button. Players only see it while the shop is open.
-- **Speaking highlight.** Characters glow while their player talks on Discord, and can switch to a speaking pose.
+### On the stage
 
-The GM finds these tools at the end of the Exalted Scenes sidebar tab, so nothing is added to the canvas. The **Battle setup** button sets the battlemap and the description of a scene.
+#### Portraits and sprites
 
-Most features can be turned off in the module settings.
+- **Move:** drag a portrait anywhere on the stage.
+- **Resize:** turn the mouse wheel over a portrait, or use its plus and minus buttons.
+- **Hide:** the eye button hides a portrait from the players. The GM still sees it faded.
+- **Reset:** one button puts a portrait back to its usual place and size.
+- The placement is saved for each scene, and players see the changes live.
+- Half-body sprites stay at the bottom of the stage. Their clickable area follows the size of the sprite, and their drag, scale and flip buttons sit under the character instead of in the top left corner.
+
+In the Free composition layout, Exalted Scenes keeps its own controls and Stagehand only adds the hide button.
+
+#### Condition symbols
+
+Up to three symbols above a character's head show the conditions of the linked actor, for example poisoned, frightened, charmed, stunned, burning or below half hit points. Contamination from Dungeons of Drakkenheim is recognized too.
+
+With [Sequencer](https://foundryvtt.com/packages/sequencer) and a JB2A module installed, many symbols are animated. The others use the condition icons of Foundry. Dead, unconscious, petrified and invisible characters also change their look.
+
+You choose whether this applies to player characters, to all characters with a linked actor, or to nobody.
+
+#### Speaking highlight
+
+A character glows while their player talks on Discord. A character with a pose named `Speaking` can also switch to it while talking. This needs a [one-time setup](#discord-speaking-highlight) by the GM. Players install nothing.
+
+#### Shop button
+
+A character whose linked actor is the merchant of a [Stockpile](https://foundryvtt.com/packages/the-stockpile) shop gets a button that opens the shop. Players only see it while the shop is open.
+
+### In the sidebar
+
+#### Who's here tonight
+
+Untick absent characters once, and they are left out of every scene. The remaining half-body sprites spread out to close the gaps. One button ticks the players who are online.
+
+#### Atmosphere
+
+Opens the atmosphere options of Exalted Scenes for the current scene. Saving applies them at once and keeps them with the scene.
+
+#### Alternate picture
+
+Give a scene a second picture or video in the Exalted Scenes scene editor, for example the same place at night or after a fire. The sidebar then shows a button that switches between the two, and the cast stays where it is. Each scene remembers which picture it shows.
+
+#### To battle
+
+Use **Battle setup** to link a battlemap to a scene and write a short description of where the fight happens. **To battle** then activates the map for everyone, shows the description on a card and posts it to the chat. **Back to the scene** brings the scene back exactly as it was.
+
+#### Points of interest
+
+Click a spot on the picture and give it a short label, such as "locked chest". Points stay secret until you reveal them in the sidebar. While editing, drag a point to move it.
+
+### In the Directing Desk
+
+#### Resizable Directing Desk
+
+Drag the lines between Scenes, Characters and Controls. Double-click a line to reset it. Each browser remembers its own layout.
+
+## Requirements
+
+| | |
+| --- | --- |
+| Foundry VTT | v14 |
+| [Exalted Scenes](https://foundryvtt.com/packages/exalted-scenes) | Required, and you need your own copy. Tested with 8.1.1. |
+| [The Stockpile](https://foundryvtt.com/packages/the-stockpile) | Optional, for the shop button |
+| [Sequencer](https://foundryvtt.com/packages/sequencer) and JB2A | Optional, for animated condition symbols |
+| Discord desktop app and Chrome or Edge | Optional, for the speaking highlight. Only the GM needs them. |
 
 ## Install
 
-In Foundry or The Forge, install the module with this manifest URL:
+1. In Foundry or The Forge, install the module with this manifest URL:
 
-```
-https://github.com/V3rotti/es-stagehand/releases/latest/download/module.json
-```
+   ```
+   https://github.com/V3rotti/es-stagehand/releases/latest/download/module.json
+   ```
+
+2. Turn on **Stagehand for Exalted Scenes** in your world, next to Exalted Scenes.
+3. Open the Exalted Scenes tab in the sidebar. The Stagehand section is at the end.
+
+## Settings
+
+| Setting | Default | Applies to |
+| --- | --- | --- |
+| Keep control buttons at the character | On | This browser |
+| Fit the character area to the sprite | On | Everyone |
+| Portrait size | 2.4 | Everyone |
+| Shop button on characters | On | Everyone |
+| Condition symbols | Player characters only | Everyone |
+| Highlight speaking characters | On | Everyone |
+| Highlight color | Gold | Everyone |
+| Speaking pose | `speaking` | Everyone |
+| Link Players | | GM only |
 
 ## Discord speaking highlight
 
@@ -47,8 +138,15 @@ For a speaking pose, add a pose named `Speaking` to a character in Exalted Scene
 
 If you host Foundry somewhere other than The Forge or `localhost`, add your address to `manifest.json`, `background.js` and `rules.json` in the `chrome-extension` folder.
 
+## Scope and limits
+
+- Stagehand runs beside Exalted Scenes. It is not a fork, contains none of its code and is not affiliated with Wand & Widgets. Please report problems with Stagehand [here](https://github.com/V3rotti/es-stagehand/issues) and not to them.
+- Some features rely on parts of Exalted Scenes that are not a documented interface, so an update of Exalted Scenes can break them until Stagehand catches up.
+- The interface is in English.
+- Hit points are read the way the D&D 5e system stores them. Other game systems are untested.
+
 ## Development
 
 `node test/stage.test.cjs`, `node test/tools.test.cjs`, `node test/extension.test.cjs` and `node test/overlay.test.cjs` run the checks. They need Playwright with Chromium, and the last one also needs OpenSSL and the free port 6463.
 
-To release, publish a GitHub release with a tag such as `v1.1.0`. The workflow attaches the files.
+To release, publish a GitHub release with a tag such as `v1.4.0`. The workflow attaches the files.
