@@ -93,7 +93,7 @@ Drag the lines between Scenes, Characters and Controls. Double-click a line to r
 | [Exalted Scenes](https://foundryvtt.com/packages/exalted-scenes) | Required, and you need your own copy. Tested with 8.1.1. |
 | [The Stockpile](https://foundryvtt.com/packages/the-stockpile) | Optional, for the shop button |
 | [Sequencer](https://foundryvtt.com/packages/sequencer) and JB2A | Optional, for animated condition symbols |
-| Discord desktop app and Chrome or Edge | Optional, for the speaking highlight. Only the GM needs them. |
+| Discord desktop app, Chrome or Edge, and the Stagehand browser extension | Optional, for the speaking highlight. Only the GM needs them. See the [setup guide](#discord-speaking-highlight). |
 
 ## Install
 
@@ -105,6 +105,8 @@ Drag the lines between Scenes, Characters and Controls. Double-click a line to r
 
 2. Turn on **Stagehand for Exalted Scenes** in your world, next to Exalted Scenes.
 3. Open the Exalted Scenes tab in the sidebar. The Stagehand section is at the end.
+
+Everything except the speaking highlight works right away. For that one, follow the [Discord setup](#discord-speaking-highlight).
 
 ## Settings
 
@@ -122,21 +124,66 @@ Drag the lines between Scenes, Characters and Controls. Double-click a line to r
 
 ## Discord speaking highlight
 
-Only the GM needs this setup. It needs the Discord desktop app and a Chromium browser such as Chrome or Edge.
+Characters glow while their player talks. Only the GM sets this up, once on each computer they run the game from. Players install nothing, and no Discord bot is needed.
 
-1. Download `discord-link-extension.zip` from the latest release and unpack it.
-2. Open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and pick the `chrome-extension` folder.
-3. Open [Discord StreamKit](https://streamkit.discord.com/overlay), choose **Install for OBS**, allow it in Discord, and open the **Voice Widget** tab. Pick your server and voice channel, then open the URL shown there in a new tab once. The extension remembers the channel, and you can close the tab.
-4. Reload Foundry. Chrome asks once whether Foundry may access your local network. Allow it, because that is how the overlay reaches the Discord app.
-5. Join the voice channel and open **Module Settings > Stagehand > Link Players**. Pick a character for each person.
+### What you need
 
-From then on the overlay loads out of sight inside your Foundry tab. To use another voice channel, open its StreamKit URL once.
+- **Stagehand**, installed and turned on in your world as described under [Install](#install).
+- **The [Discord desktop app](https://discord.com/download)**, running and signed in. Discord in the browser is not enough.
+- **Chrome, Edge or another Chromium browser**, with Foundry open in it as GM. Firefox, Safari and the Foundry desktop app cannot use the extension.
+- **The Stagehand Discord Link extension**, which comes with every Stagehand release. Step 1 installs it.
+- **Discord StreamKit**, Discord's own free overlay page. Step 2 connects it. You do not need OBS.
 
-The extension reads who is in the channel and who is speaking, and passes that only to your Foundry tab. It never handles the audio. StreamKit normally refuses to load inside another page. The extension lifts that for its voice overlay on The Forge and `localhost` only.
+The extension works with Foundry on The Forge and on `http://localhost`. For any other address, see [Other Foundry addresses](#other-foundry-addresses) first.
 
-For a speaking pose, add a pose named `Speaking` to a character in Exalted Scenes. It replaces the neutral pose while the player talks. Poses such as Furious stay as they are.
+### 1. Install the browser extension
 
-If you host Foundry somewhere other than The Forge or `localhost`, add your address to `manifest.json`, `background.js` and `rules.json` in the `chrome-extension` folder.
+1. Download [discord-link-extension.zip](https://github.com/V3rotti/es-stagehand/releases/latest/download/discord-link-extension.zip).
+2. Unpack it into a folder that you will keep. The browser loads the extension from there, so it stops working if you delete or move the folder.
+3. Open `chrome://extensions`, or `edge://extensions` in Edge.
+4. Turn on **Developer mode**.
+5. Choose **Load unpacked** and pick the `chrome-extension` folder. **Stagehand Discord Link** appears in the list.
+
+### 2. Connect Discord StreamKit
+
+1. Start the Discord desktop app.
+2. In the same browser, open [Discord StreamKit](https://streamkit.discord.com/overlay) and choose **Install for OBS**.
+3. Discord asks whether StreamKit may connect. Allow it there.
+4. Open the **Voice Widget** tab and pick your server and voice channel.
+5. Copy the URL shown there and open it in a new tab. Join the voice channel in Discord and wait until your name appears on the page.
+6. Close the tab. The extension remembers the channel.
+
+### 3. Link the players in Foundry
+
+1. Reload Foundry. The browser asks once whether the site may access your local network. Allow it, because that is how the overlay reaches the Discord app.
+2. Open Foundry's settings, find **Stagehand for Exalted Scenes** and choose **Link Players**.
+3. Pick a character for each person in the voice channel and save. Someone who is not there yet can be added with their Discord user ID, or later.
+4. Show a scene with your character and talk. The character should glow.
+
+Before a session you only need Discord and Foundry open. The overlay loads out of sight inside your Foundry tab.
+
+### Optional: a speaking pose
+
+Add a pose named `Speaking` to a character in Exalted Scenes. It replaces the neutral pose while the player talks. Poses such as Furious stay as they are. You can choose another name in the settings.
+
+### Changing the channel and updating
+
+- **Another voice channel:** open its StreamKit URL once, as in step 2.
+- **Updating the extension:** Foundry updates the module but not the extension. Download the new zip, replace the files in your folder and press the reload button of the extension on the extensions page. Then reload Foundry.
+
+### If nothing glows
+
+- **Link Players shows nobody:** check that the Discord desktop app is running and that you are in the voice channel. Then open the StreamKit URL again. If your name does not appear there either, repeat step 2.
+- **Your name appears on the StreamKit page, but not in Foundry:** reload Foundry and check that the site may access your local network. You find this in the site settings, next to the address bar.
+- **People are listed, but nobody glows:** check that each person has a character in **Link Players**, that the character is in the scene, and that **Highlight speaking characters** is on.
+
+### Other Foundry addresses
+
+If you host Foundry somewhere other than The Forge or `http://localhost`, add your address to `manifest.json`, `background.js` and `rules.json` in the `chrome-extension` folder. Then reload the extension. Browsers only allow access to the local network from a secure address, so use `https`.
+
+### What the extension can see
+
+The extension reads who is in the channel and who is speaking, and passes that only to your Foundry tab. Foundry then tells the players which characters to highlight. The extension never handles the audio. StreamKit normally refuses to load inside another page. The extension lifts that for its voice overlay on The Forge and `localhost` only.
 
 ## Scope and limits
 
