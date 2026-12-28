@@ -23,10 +23,10 @@ const actors=Object.fromEntries("abcd".split("").map(id=>[id,{id,type:'character
 const chars="abcd".split("").map(id=>({id,name:"PC "+id,actorId:id}));
 const scenes=[{id:'day',name:'Street'},{id:'nite',name:'Street at Night',background:"${svg("navy")}"}];
 let live='day'; window.setLive=v=>live=v;
-const api={characters:{get:i=>chars.find(c=>c.id===i),getAll:()=>chars},scenes:{get:i=>scenes.find(s=>s.id===i),getAll:()=>scenes},broadcast:{getActiveSceneId:()=>live}};
+const api={characters:{get:i=>chars.find(c=>c.id===i),getAll:()=>chars},scenes:{get:i=>scenes.find(s=>s.id===i),getAll:()=>scenes,update:async(i,d)=>{calls.push(['update',i]);Object.assign(scenes.find(s=>s.id===i),d);return {success:true}},addCastMembers:async(i,ids)=>{const s=scenes.find(s=>s.id===i);s.cast=[...s.cast,...ids.map(id=>({id}))];Hooks.callAll('es-stagehand.refreshPanel');return {success:true}}},broadcast:{getActiveSceneId:()=>live}};
 const maps=[{id:'land',name:'Landing'},{id:'map',name:'Road Battle'}]; let activeMap=maps[0];
 maps.forEach(m=>m.activate=async()=>{activeMap=m}); maps.get=i=>maps.find(m=>m.id===i); maps.contents=[...maps]; Object.defineProperty(maps,'active',{get:()=>activeMap});
-window.actors=actors; window.effects=effects;
+window.actors=actors; window.scenes=scenes; window.effects=effects;
 const change={};
 window.game={modules:{get:i=>i==='exalted-scenes'?{active:true,api}:null},user:{isGM:true,isActiveGM:true},users:[],scenes:maps,actors:{get:i=>actors[i]},i18n:{format:k=>k},socket:{on(){},emit(){}},
  settings:{settings:new Map(),register:(m,k,d)=>{store[k]??=d.type.initial===undefined?'':d.type.initial;change[k]=d.onChange},registerMenu(){},get:(m,k)=>store[k],set:async(m,k,v)=>{await null;store[k]=structuredClone(v);change[k]?.(store[k])}}};
@@ -78,6 +78,38 @@ window.Hooks={once:(n,f)=>(hooks[n]??=[]).push(f),on:(n,f)=>(hooks[n]??=[]).push
   await page.evaluate("game.settings.set('', 'absent', [])");
   await page.waitForFunction(() => document.querySelector("[data-id=b]").getBoundingClientRect().width > 0);
   assert.equal(await middle("a"), 320);
+
+  // Adding the party: only while the scene is live, without absent characters, at the size of the others.
+  const at = (x, layoutMode = "hero-half") => ({ x, y: 75, scale: 0.3, flipped: false, layer: 1, layoutMode });
+  assert.equal(await tool("AddParty").count(), 0, "a stage without a known scene has no button");
+  await page.evaluate(positions => {
+    document.querySelector(".es-player-view").dataset.sceneId = "desk";
+    scenes.push({ id: "desk", cast: [{ id: "a" }, { id: "npc" }], layoutSettings: { preset: "top-center", size: "xlarge", positions } });
+    scenes.push({ id: "old", lastUsed: 5, cast: [], layoutSettings: { preset: "top-center", positions: { b: { ...positions.a, x: 24 }, c: { ...positions.a, x: 34 } } } });
+    return game.settings.set("", "absent", ["d"]);
+  }, { a: at(14), b: at(30, "freeform") });
+  await tool("AddParty").click();
+  await tool("AddParty").waitFor({ state: "detached" });
+  const desk = await page.evaluate("scenes.find(s => s.id === 'desk')");
+  assert.deepEqual(desk.cast.map(c => c.id), ["a", "npc", "b", "c"]);
+  assert.deepEqual(desk.layoutSettings, { preset: "top-center", size: "xlarge", positions: { a: at(14), b: at(24), c: at(34) } });
+  await page.evaluate("game.settings.set('', 'absent', [])");
+  await tool("AddParty").waitFor();
+  await page.evaluate("document.querySelector('.es-player-view').classList.add('es-player-view--preview'); Hooks.callAll('es-stagehand.refreshPanel')");
+  assert.equal(await tool("AddParty").count(), 0, "a preview can't be changed");
+  await page.evaluate("document.querySelector('.es-player-view').classList.remove('es-player-view--preview'); delete document.querySelector('.es-player-view').dataset.sceneId; scenes.length = 2; Hooks.callAll('es-stagehand.refreshPanel')");
+
+  const place = (...args) => page.evaluate(async list => (await import("/scripts/cast.mjs")).placeNewcomers(...list), args);
+  const scene = (cast, positions, lastUsed = 0) => ({ lastUsed, cast: cast.map(id => ({ id })), layoutSettings: { preset: "top-center", positions } });
+  const party = ["a", "b", "c", "d"];
+  const usual = scene([], { a: at(20), b: at(30), c: at(40), d: at(50) }, 9);
+  const xs = places => Object.fromEntries(Object.entries(places).map(([id, { x }]) => [id, x]));
+  assert.deepEqual(xs(await place(scene([], {}), party, party, [usual])), { a: 20, b: 30, c: 40, d: 50 }, "an empty scene gets the usual lineup");
+  assert.deepEqual(xs(await place(scene([], {}), ["a", "d"], party, [usual])), { a: 27.5, d: 42.5 }, "without gaps for absent characters");
+  assert.deepEqual(await place(scene(["a"], {}), ["b"], party, [usual]), {}, "Exalted Scenes keeps spreading a scene without saved places");
+  assert.deepEqual(await place(scene([], {}), ["b"], party, []), {});
+  assert.deepEqual(xs(await place(scene(["a", "c"], { a: at(20), c: at(30) }), ["b", "d"], party, [usual])), { b: 40, d: 50 }, "a taken spot is not used twice");
+  assert.deepEqual(xs(await place(scene(["a", "c"], { a: at(10), c: at(90) }), ["b"], party, [])), { b: 50 }, "no room at the sides");
 
   // Points: placed relative to the picture (here cropped to its middle half), secret until revealed.
   await page.evaluate("answer = { label: 'Locked chest' }");

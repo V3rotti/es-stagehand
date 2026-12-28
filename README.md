@@ -17,7 +17,7 @@ It is made for theater of the mind games that use Exalted Scenes as their main v
 | [Condition symbols](#condition-symbols) | Shows poisoned, frightened and more above the head | Automatic |
 | [Speaking highlight](#speaking-highlight) | Characters glow while their player talks on Discord | Automatic after setup |
 | [Shop button](#shop-button) | Opens a merchant's Stockpile shop | On the character |
-| [Who's here tonight](#whos-here-tonight) | Leaves out absent characters in every scene | Sidebar |
+| [Who's here tonight](#whos-here-tonight) | Leaves out absent characters in every scene and adds missing ones | Sidebar |
 | [Atmosphere](#atmosphere) | Edits the atmosphere of the live scene | Sidebar |
 | [Alternate picture](#alternate-picture) | Switches to a second picture, such as the same place at night | Sidebar and scene editor |
 | [To battle](#to-battle) | Goes to the battlemap and back to the scene | Sidebar |
@@ -62,6 +62,8 @@ A character whose linked actor is the merchant of a [Stockpile](https://foundryv
 #### Who's here tonight
 
 Untick absent characters once, and they are left out of every scene. The remaining half-body sprites spread out to close the gaps. One button ticks the players who are online.
+
+If someone who is here tonight is missing from the live scene, **Add the party to this scene** brings them in. New half-body sprites take the size of the others and their usual place, or a free spot beside them. The button is not there in a preview, because Exalted Scenes does not allow changes to it.
 
 #### Atmosphere
 

@@ -67,6 +67,9 @@
       "Online": "Tick the players who are online",
       "Empty": "No character in Exalted Scenes is linked to a player's actor yet."
     },
+    "Cast": {
+      "Failed": "The characters could not be added to the scene. The browser console has the details."
+    },
     "Points": {
       "Title": "Point of interest",
       "Placeholder": "Short and simple, like: locked chest",
@@ -86,6 +89,7 @@
       "Title": "Stagehand",
       "Party": "Who's here tonight",
       "PartyAbsent": "Who's here tonight ({count} away)",
+      "AddParty": "Add the party to this scene ({count} missing)",
       "Scene": "Scene on stage",
       "NoScene": "The tools for a scene appear here while it is live or in the preview.",
       "Battle": "To battle",

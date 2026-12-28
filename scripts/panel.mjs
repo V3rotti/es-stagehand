@@ -2,6 +2,7 @@ import { ID, exalted, readLinks, setting, t } from "./constants.mjs";
 import { openAtmosphere } from "./atmosphere.mjs";
 import { endBattle, openLinksDialog, startBattle } from "./battle.mjs";
 import { alternatePicture, isAlternateShown, toggleAlternate } from "./alternate.mjs";
+import { addParty, missingParty } from "./cast.mjs";
 import { openPartyDialog } from "./party.mjs";
 import { changePoint, editPoint, isEditing, readPoints, setEditing } from "./points.mjs";
 import { currentSceneId } from "./stage.mjs";
@@ -60,6 +61,7 @@ function readState() {
     sceneId,
     name: sceneId ? exalted()?.scenes?.get(sceneId)?.name ?? "" : "",
     absent: setting("absent").length,
+    missing: missingParty().length,
     hasAlternate: Boolean(alternatePicture(sceneId)),
     showAlternate: isAlternateShown(sceneId),
     inBattle: Boolean(setting("battle").active),
@@ -69,7 +71,7 @@ function readState() {
   };
 }
 
-function draw({ sceneId, name, absent, hasAlternate, showAlternate, inBattle, hasBattle, editing, points }) {
+function draw({ sceneId, name, absent, missing, hasAlternate, showAlternate, inBattle, hasBattle, editing, points }) {
   const title = document.createElement("h3");
   title.textContent = t("Panel.Title");
   const party = createButton("Party", "fa-users", openPartyDialog, {
@@ -89,6 +91,7 @@ function draw({ sceneId, name, absent, hasAlternate, showAlternate, inBattle, ha
     createButton("Battle", "fa-swords", startBattle, { active: hasBattle }),
     createButton("Links", "fa-gear", openLinksDialog)
   );
+  const add = missing ? [createButton("AddParty", "fa-user-plus", addParty, { label: t("Panel.AddParty", { count: missing }) })] : [];
   const edit = createButton("Points", "fa-location-dot", () => setEditing(!isEditing()), {
     label: t(editing ? "Panel.PointsDone" : "Panel.Points"),
     active: editing
@@ -96,7 +99,7 @@ function draw({ sceneId, name, absent, hasAlternate, showAlternate, inBattle, ha
   const list = document.createElement("ul");
   list.className = "esh-panel-points";
   list.append(...points.map(point => createPoint(sceneId, point)));
-  return [title, party, scene, tools, edit, ...(editing ? [createHint("Panel.PointsHint")] : []), list];
+  return [title, party, ...add, scene, tools, edit, ...(editing ? [createHint("Panel.PointsHint")] : []), list];
 }
 
 function createButton(tool, icon, action, { label = t(`Panel.${tool}`), active = false } = {}) {
