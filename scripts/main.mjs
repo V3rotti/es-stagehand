@@ -8,6 +8,7 @@ import { applyParty } from "./party.mjs";
 import { decoratePoints, refreshPoints } from "./points.mjs";
 import { decoratePortraits, initPortraits } from "./portraits.mjs";
 import { decorateShops } from "./shop.mjs";
+import { applySidebar, initSidebar } from "./sidebar.mjs";
 import { applySpeaking, initSpeaking } from "./speaking.mjs";
 import { applyStatus, initStatus } from "./status.mjs";
 
@@ -43,7 +44,7 @@ function watchStage() {
     const view = document.querySelector(PLAYER_VIEW);
     if ( !view ) return refreshPanel();
     const steps = [
-      decorateShops, applyParty, decoratePortraits, applyAlternate, decoratePoints, applyStatus, applySpeaking, refreshPanel
+      decorateShops, applyParty, applySidebar, decoratePortraits, applyAlternate, decoratePoints, applyStatus, applySpeaking, refreshPanel
     ];
     for ( const run of steps ) {
       try {
@@ -62,16 +63,24 @@ function watchStage() {
   const stage = new MutationObserver(queue);
   // Portraits and points are placed by the size of the stage, which it only has while it is visible.
   const size = new ResizeObserver(queue);
+  // Dragging a sprite only changes its style. This runs before the next frame, so it never shows under the sidebar.
+  const moves = new MutationObserver(() => applySidebar());
+  initSidebar(queue);
   let watched = null;
   const watchView = () => {
     const view = document.querySelector(PLAYER_VIEW);
     if ( view === watched ) return;
     stage.disconnect();
     size.disconnect();
+    moves.disconnect();
+    watched?.removeEventListener("load", queue, true);
     watched = view;
     if ( !view ) return queue();
     stage.observe(view, { childList: true, subtree: true });
     size.observe(view);
+    moves.observe(view, { attributes: true, attributeFilter: ["style"], subtree: true });
+    // The width of a sprite is only known once its picture has loaded.
+    view.addEventListener("load", queue, true);
     queue();
   };
   new MutationObserver(watchView).observe(document.body, { childList: true });

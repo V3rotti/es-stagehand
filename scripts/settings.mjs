@@ -4,7 +4,8 @@ import { onBattleChange } from "./battle.mjs";
 import { refreshAlternate } from "./alternate.mjs";
 import { applyParty } from "./party.mjs";
 import { refreshPoints } from "./points.mjs";
-import { loadPlacements } from "./portraits.mjs";
+import { loadPlacements, refreshPortraits } from "./portraits.mjs";
+import { applySidebar } from "./sidebar.mjs";
 import { SpeakerConfig, refreshSpeaking } from "./speaking.mjs";
 import { getView } from "./stage.mjs";
 import { refreshStatus } from "./status.mjs";
@@ -19,6 +20,14 @@ export function registerSettings() {
   });
 
   add("fixToolbar", { scope: "client", type: new BooleanField({ initial: true }), onChange: applyStageClasses });
+  add("avoidSidebar", {
+    scope: "client",
+    type: new BooleanField({ initial: true }),
+    onChange: () => {
+      refreshPortraits();
+      applySidebar();
+    }
+  });
   add("fitSprites", { scope: "world", type: new BooleanField({ initial: true }), onChange: applyStageClasses });
   add("portraitSize", {
     scope: "world",

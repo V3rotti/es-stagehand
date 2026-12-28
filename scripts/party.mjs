@@ -1,4 +1,5 @@
 import { ID, exalted, setting, t } from "./constants.mjs";
+import { TRANSLATE } from "./sidebar.mjs";
 import { actorOf, characterSelector, currentSceneId, isPartyActor, writeRules } from "./stage.mjs";
 
 const { DialogV2 } = foundry.applications.api;
@@ -12,7 +13,7 @@ export function applyParty(view) {
   const rules = [...absent].map(id => `${characterSelector(id)} { display: none !important; }`);
   if ( absent.size ) {
     for ( const [id, shift] of Object.entries(readShifts(view, absent)) ) {
-      rules.push(`${characterSelector(id)} { translate: ${shift}vw 0; }`);
+      rules.push(`${characterSelector(id)} { --esh-shift: ${shift}vw; ${TRANSLATE} }`);
     }
   }
   writeRules("party", rules);

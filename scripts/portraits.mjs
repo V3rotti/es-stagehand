@@ -1,4 +1,5 @@
 import { ID, PLAYER_VIEW, setting, t } from "./constants.mjs";
+import { sidebarEdge } from "./sidebar.mjs";
 import { characterSelector, currentSceneId, getView, trackDrag, writeRules } from "./stage.mjs";
 
 const PORTRAITS = ".es-pv-character[data-id]:not(.es-pv-character--hero)";
@@ -80,9 +81,12 @@ function writeStyles(view, elements) {
 
   // Taking a portrait out of the row can move the cast, so its position is measured after that.
   const stage = view.getBoundingClientRect();
+  const edge = sidebarEdge();
   for ( const { element, selector, placement } of placed ) {
     const cast = element.closest(".es-pv-cast").getBoundingClientRect();
-    const left = stage.left + (stage.width * placement.x / 100) - cast.left;
+    const half = element.getBoundingClientRect().width / 2;
+    const center = Math.max(half, Math.min(stage.left + (stage.width * placement.x / 100), edge - half));
+    const left = center - cast.left;
     const top = stage.top + (stage.height * placement.y / 100) - cast.top;
     rules.push(`${selector} { left: ${left.toFixed(1)}px; top: ${top.toFixed(1)}px; }`);
   }

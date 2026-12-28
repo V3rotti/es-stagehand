@@ -12,6 +12,10 @@
         "Name": "Keep control buttons at the character",
         "Hint": "Shows the drag, scale and flip buttons under the character instead of in the top left corner."
       },
+      "avoidSidebar": {
+        "Name": "Keep characters clear of the sidebar",
+        "Hint": "Characters move aside while the sidebar covers them, and return to their place when it closes. This only changes your own screen."
+      },
       "fitSprites": {
         "Name": "Fit the character area to the sprite",
         "Hint": "The clickable area of a half sprite shrinks and grows with the sprite."
