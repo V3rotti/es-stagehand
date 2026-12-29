@@ -11,10 +11,13 @@ import { decorateShops } from "./shop.mjs";
 import { applySidebar, initSidebar } from "./sidebar.mjs";
 import { applySpeaking, initSpeaking } from "./speaking.mjs";
 import { applyStatus, initStatus } from "./status.mjs";
+import { initToolbar } from "./toolbar.mjs";
 
 Hooks.once("init", registerSettings);
 
 Hooks.once("ready", () => {
+  // The toolbar does not depend on a live scene or on Exalted Scenes being active.
+  initToolbar();
   if ( !game.modules.get("exalted-scenes")?.active ) return;
   applyStageClasses();
   initSpeaking();
