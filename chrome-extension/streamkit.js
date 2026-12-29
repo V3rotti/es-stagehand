@@ -4,6 +4,7 @@
  */
 const HEARTBEAT_MS = 5000;
 let last = "";
+let consent = false;
 
 function readUsers() {
   const users = new Map();
@@ -17,6 +18,7 @@ function readUsers() {
 }
 
 function report(force = false) {
+  if ( !consent ) return;
   const users = readUsers();
   const state = JSON.stringify(users);
   if ( !force && state === last ) return;
@@ -31,4 +33,10 @@ new MutationObserver(() => report()).observe(document.documentElement, {
   subtree: true
 });
 setInterval(() => report(true), HEARTBEAT_MS);
-report(true);
+
+async function readConsent() {
+  consent = !!(await chrome.storage.local.get("consent")).consent;
+  report(true);
+}
+chrome.storage.onChanged.addListener(changes => { if ( changes.consent ) readConsent(); });
+readConsent();

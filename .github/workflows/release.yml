@@ -22,7 +22,9 @@ jobs:
         run: |
           zip -r module.zip module.json scripts styles languages README.md LICENSE
           zip -r discord-link-extension.zip chrome-extension
+          # The Chrome Web Store wants the manifest at the top of the archive.
+          (cd chrome-extension && zip -r ../discord-link-webstore.zip .)
       - name: Attach to the release
-        run: gh release upload "$GITHUB_REF_NAME" module.json module.zip discord-link-extension.zip --clobber
+        run: gh release upload "$GITHUB_REF_NAME" module.json module.zip discord-link-extension.zip discord-link-webstore.zip --clobber
         env:
           GH_TOKEN: ${{ github.token }}

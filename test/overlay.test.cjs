@@ -46,6 +46,9 @@ const listen = (server, port) => new Promise((resolve, reject) => server.on("err
   });
   const game = `http://localhost:${foundryPort}/game`;
   for ( const origin of ["https://streamkit.discord.com", game] ) await context.grantPermissions(["local-network-access"], { origin });
+  const worker = context.serviceWorkers()[0] ?? await context.waitForEvent("serviceworker");
+  const welcome = await context.newPage();
+  await welcome.goto(`chrome-extension://${new URL(worker.url()).host}/welcome.html`);
   const page = await context.newPage();
   page.setDefaultTimeout(8000);
   await page.goto(game);
@@ -53,6 +56,9 @@ const listen = (server, port) => new Promise((resolve, reject) => server.on("err
 
   const tab = await context.newPage();
   await tab.goto("https://streamkit.discord.com/overlay/voice/1/2?a=b");
+  await page.waitForTimeout(1000);
+  assert.equal(await page.locator("iframe").count(), 0, "nothing happens before the person agrees");
+  await welcome.click("#agree");
   await page.waitForSelector("iframe", { state: "attached" });
   await tab.close();
   const speaks = async () => {
@@ -67,6 +73,8 @@ const listen = (server, port) => new Promise((resolve, reject) => server.on("err
   await speaks();
   await page.reload();
   await speaks();
+  await welcome.click("#stop");
+  await page.waitForSelector("iframe", { state: "detached" });
   console.log("Overlay checks passed");
   await context.close();
   fs.rmSync(temp, { recursive: true });

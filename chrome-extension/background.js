@@ -1,6 +1,13 @@
 const FOUNDRY_TABS = ["https://*.forge-vtt.com/*", "http://localhost/*"];
 const OVERLAY = "https://streamkit.discord.com/overlay/voice/";
 
+// Nothing is read until the person agrees on this page, so it opens right after installing.
+chrome.runtime.onInstalled.addListener(async () => {
+  const { consent } = await chrome.storage.local.get("consent");
+  if ( !consent ) chrome.runtime.openOptionsPage();
+});
+chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());
+
 chrome.runtime.onMessage.addListener((message, sender) => {
   if ( message?.type !== "voice" || !sender.tab || !sender.url?.startsWith(OVERLAY) ) return;
   const report = { type: "voice", users: message.users };
