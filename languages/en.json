@@ -33,12 +33,12 @@
         "Hint": "Characters glow while their player talks on Discord."
       },
       "speakingColor": {
-        "Name": "Highlight color",
-        "Hint": "The color of the glow around a speaking character."
+        "Name": "Fallback highlight color",
+        "Hint": "A speaking character glows in the color of the Foundry user who plays it. This color is used if no player is found."
       },
       "speakingPose": {
         "Name": "Speaking pose",
-        "Hint": "The name of the pose or emotion to show while a character talks. It only replaces the neutral pose. Leave empty to turn it off."
+        "Hint": "The name of the pose or emotion to show while a character talks. A chosen emotion comes back afterwards. Leave empty to turn it off."
       },
       "statusLooks": {
         "Name": "Condition symbols",
@@ -52,7 +52,7 @@
       "Title": "Discord Speakers",
       "Open": "Link Players",
       "Hint": "Choose which character lights up for which Discord user.",
-      "Connected": "Pick a character for each person in the voice channel.",
+      "Connected": "Pick a character for each person in the voice channel. Only player characters are listed.",
       "Waiting": "Nobody is visible yet. Join the voice channel, and open its Discord StreamKit page once with the browser extension installed. You can also enter a Discord user ID by hand.",
       "Add": "Add by ID",
       "UserId": "Discord user ID",

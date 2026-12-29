@@ -157,7 +157,7 @@
 
 /* Speaking highlight */
 .esh-speaking-glow .es-pv-character.esh-speaking :is(.es-pv-hero-sprite, .es-pv-portrait) {
-  filter: drop-shadow(0 0 5px var(--esh-speaking-color)) drop-shadow(0 0 16px var(--esh-speaking-color));
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--esh-speaking-color) 75%, transparent));
 }
 
 /* Points of interest */
