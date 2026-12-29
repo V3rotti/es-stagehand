@@ -83,6 +83,12 @@ Use **Battle setup** to link a battlemap to a scene and write a short descriptio
 
 Click a spot on the picture and give it a short label, such as "locked chest". Points stay secret until you reveal them in the sidebar. While editing, drag a point to move it.
 
+### In the left toolbar
+
+#### Wand & Widgets category
+
+The buttons of the Wand & Widgets modules, such as Exalted Scenes, SessionFlow, The Stockpile and Worldfolio, move out of the token controls into a category of their own.
+
 ### In the Directing Desk
 
 #### Resizable Directing Desk
@@ -120,6 +126,7 @@ Everything except the speaking highlight works right away. For that one, follow 
 | Keep characters clear of the sidebar | On | This browser |
 | Fit the character area to the sprite | On | Everyone |
 | Portrait size | 2.4 | Everyone |
+| Group Wand & Widgets buttons | On | Everyone |
 | Shop button on characters | On | Everyone |
 | Condition symbols | Player characters only | Everyone |
 | Highlight speaking characters | On | Everyone |

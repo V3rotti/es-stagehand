@@ -9,6 +9,7 @@ import { applySidebar } from "./sidebar.mjs";
 import { SpeakerConfig, refreshSpeaking } from "./speaking.mjs";
 import { getView } from "./stage.mjs";
 import { refreshStatus } from "./status.mjs";
+import { rebuildToolbar } from "./toolbar.mjs";
 
 export function registerSettings() {
   const { ArrayField, BooleanField, ColorField, NumberField, ObjectField, StringField } = foundry.data.fields;
@@ -35,6 +36,7 @@ export function registerSettings() {
     range: { min: 0.5, max: 4, step: 0.1 },
     onChange: applyStageClasses
   });
+  add("groupTools", { scope: "world", type: new BooleanField({ initial: true }), onChange: rebuildToolbar });
   add("shopButton", { scope: "world", type: new BooleanField({ initial: true }), requiresReload: true });
   add("statusLooks", {
     scope: "world",

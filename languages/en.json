@@ -24,6 +24,10 @@
         "Name": "Portrait size",
         "Hint": "How big portraits are by default, compared with the size set in Exalted Scenes. Free composition is not affected. Turn the mouse wheel over a portrait to resize only that one."
       },
+      "groupTools": {
+        "Name": "Group Wand & Widgets buttons",
+        "Hint": "Moves the buttons of the Wand & Widgets modules, such as Exalted Scenes and SessionFlow, into their own category in the left toolbar."
+      },
       "shopButton": {
         "Name": "Shop button on characters",
         "Hint": "Characters whose linked actor runs a Stockpile shop get a shop button. Players only see it while the shop is open."
@@ -47,6 +51,9 @@
         "Party": "Player characters only",
         "All": "All characters with a linked actor"
       }
+    },
+    "Toolbar": {
+      "Select": "Select"
     },
     "Speakers": {
       "Title": "Discord Speakers",
