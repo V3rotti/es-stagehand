@@ -143,11 +143,19 @@ The extension works with Foundry on The Forge and on `http://localhost`. For any
 
 ### 1. Install the browser extension
 
+**From the Chrome Web Store:** if you have the store link, open it and choose **Add to Chrome**. The browser then keeps the extension up to date, and you can skip the list below. The entry is unlisted, so searching the store does not find it.
+
+**By hand:**
+
 1. Download [discord-link-extension.zip](https://github.com/V3rotti/es-stagehand/releases/latest/download/discord-link-extension.zip).
 2. Unpack it into a folder that you will keep. The browser loads the extension from there, so it stops working if you delete or move the folder.
 3. Open `chrome://extensions`, or `edge://extensions` in Edge.
 4. Turn on **Developer mode**.
 5. Choose **Load unpacked** and pick the `chrome-extension` folder. **Stagehand Discord Link** appears in the list.
+
+Either way, a page opens that says what the extension reads. Choose **Agree and turn on**. It does nothing before that. You can open the page again with the extension's icon.
+
+Use only one of the two: remove a hand-loaded copy when you install from the store.
 
 ### 2. Connect Discord StreamKit
 
@@ -174,7 +182,7 @@ Add a pose named `Speaking` to a character in Exalted Scenes. It replaces the ne
 ### Changing the channel and updating
 
 - **Another voice channel:** open its StreamKit URL once, as in step 2.
-- **Updating the extension:** Foundry updates the module but not the extension. Download the new zip, replace the files in your folder and press the reload button of the extension on the extensions page. Then reload Foundry.
+- **Updating the extension:** the store version updates by itself. For a hand-loaded copy, Foundry updates the module but not the extension. Download the new zip, replace the files in your folder and press the reload button of the extension on the extensions page. Then reload Foundry.
 
 ### If nothing glows
 
@@ -188,7 +196,7 @@ If you host Foundry somewhere other than The Forge or `http://localhost`, add yo
 
 ### What the extension can see
 
-The extension reads who is in the channel and who is speaking, and passes that only to your Foundry tab. Foundry then tells the players which characters to highlight. The extension never handles the audio. StreamKit normally refuses to load inside another page. The extension lifts that for its voice overlay on The Forge and `localhost` only.
+See the [privacy policy](PRIVACY.md). The extension reads who is in the channel and who is speaking, and passes that only to your Foundry tab. Foundry then tells the players which characters to highlight. The extension never handles the audio. StreamKit normally refuses to load inside another page. The extension lifts that for its voice overlay on The Forge and `localhost` only.
 
 ## Scope and limits
 
@@ -202,3 +210,5 @@ The extension reads who is in the channel and who is speaking, and passes that o
 `node test/stage.test.cjs`, `node test/tools.test.cjs`, `node test/extension.test.cjs` and `node test/overlay.test.cjs` run the checks. They need Playwright with Chromium, and the last one also needs OpenSSL and the free port 6463.
 
 To release, publish a GitHub release with a tag such as `v1.4.0`. The workflow attaches the files.
+
+The store version of the extension is updated by hand: raise `version` in `chrome-extension/manifest.json` when the extension changes, and upload `discord-link-webstore.zip` in the developer dashboard. The form texts are in [store/listing.md](store/listing.md).

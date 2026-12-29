@@ -22,5 +22,12 @@ function showOverlay(overlay) {
   document.documentElement.append(frame);
 }
 
-chrome.storage.local.get("overlay").then(({ overlay }) => showOverlay(overlay));
-chrome.storage.onChanged.addListener(({ overlay }) => showOverlay(overlay?.newValue));
+async function update() {
+  const { consent, overlay } = await chrome.storage.local.get(["consent", "overlay"]);
+  if ( consent ) return showOverlay(overlay);
+  frame?.remove();
+  frame = null;
+}
+
+chrome.storage.onChanged.addListener(update);
+update();
