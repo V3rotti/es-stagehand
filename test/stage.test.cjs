@@ -23,9 +23,9 @@ body{margin:0} #exalted-scenes-player-view{position:fixed;inset:0}
 const store={}, hooks={}; window.calls=[];
 class Field{constructor(o){this.initial=o?.initial??{}}}
 window.foundry={utils:{debounce:f=>f,randomID:()=>"p1",deepClone:o=>structuredClone(o)},data:{fields:{ArrayField:class{constructor(){this.initial=[]}},BooleanField:Field,ColorField:Field,NumberField:Field,ObjectField:Field,StringField:Field}},applications:{instances:new Map(),api:{ApplicationV2:class{},DialogV2:{prompt:async o=>{calls.push(o);return dialogAnswer},wait:async o=>dialogAnswer}}}};
-const chars={eren:{id:'eren',actorId:'A1',states:{}},mada:{id:'mada',actorId:'A2',heroStates:{'base-neutral':{img:"${px("red")}",label:'Neutral'},'base-speaking':{img:"${px("lime")}",label:'Speaking'}}}};
+const chars={eren:{id:'eren',actorId:'A1',states:{}},mada:{id:'mada',actorId:'A2',heroStates:{'base-neutral':{img:"${px("red")}",label:'Neutral'},'base-speaking':{img:"${px("lime")}",label:'Speaking'},'base-furious':{img:"${px("blue")}",label:'Furious'}}}};
 const mods={'exalted-scenes':{active:true,api:{characters:{get:i=>chars[i],getAll:()=>Object.values(chars)},broadcast:{getActiveSceneId:()=>'scene1'}}},'the-stockpile':{active:true,api:{shopsForActor:a=>a.id==='A1'?[{id:'s',open:false}]:[],openShopForActor:async a=>calls.push(a.id)}}};
-window.game={modules:{get:i=>mods[i]},user:{isGM:true,isActiveGM:true},actors:{get:id=>({id})},i18n:{format:k=>k},socket:{on(){},emit:(c,d)=>calls.push(d)},
+window.game={modules:{get:i=>mods[i]},user:{isGM:true,isActiveGM:true},actors:{get:id=>({id,testUserPermission:()=>false})},users:[{isGM:false,character:{id:'A2'},color:'#3366ff'}],i18n:{format:k=>k},socket:{on(){},emit:(c,d)=>calls.push(d)},
  settings:{settings:new Map(),register:(m,k,d)=>store[k]??=d.type.initial,registerMenu(){},get:(m,k)=>store[k],set:async(m,k,v)=>{store[k]=v}}};
 window.ui={notifications:{error(){}}}; window.store=store;
 window.Hooks={once:(n,f)=>(hooks[n]??=[]).push(f),on:(n,f)=>(hooks[n]??=[]).push(f),call:(n,...a)=>hooks[n]?.forEach(f=>f(...a))};
@@ -156,6 +156,24 @@ window.Hooks={once:(n,f)=>(hooks[n]??=[]).push(f),on:(n,f)=>(hooks[n]??=[]).push
   await talk(false);
   await page.waitForSelector("[data-id=mada]:not(.esh-speaking)");
   assert((await src()).includes("red"), "neutral pose comes back");
+
+  await page.evaluate(src => document.querySelector("[data-id=mada] img").src = src, px("blue"));
+  await talk(true);
+  await page.waitForSelector("[data-id=mada].esh-speaking");
+  assert((await src()).includes("lime"), "speaking pose also replaces a chosen emotion");
+  const glow = () => page.locator("[data-id=mada]").evaluate(e => e.style.getPropertyValue("--esh-speaking-color"));
+  assert.equal(await glow(), "#3366ff", "the glow has the player's color");
+  const writes = await page.evaluate(() => new Promise(resolve => {
+    let count = 0;
+    const observer = new MutationObserver(records => count += records.length);
+    observer.observe(document.querySelector("[data-id=mada]"), { attributes: true, subtree: true });
+    setTimeout(() => { observer.disconnect(); resolve(count); }, 300);
+  }));
+  assert.equal(writes, 0, "the highlight does not keep redrawing itself");
+  await talk(false);
+  await page.waitForSelector("[data-id=mada]:not(.esh-speaking)");
+  assert((await src()).includes("blue"), "the chosen emotion comes back");
+  assert.equal(await glow(), "");
 
   await page.evaluate(() => {
     const element = document.querySelector("#exalted-scenes-directing-desk");

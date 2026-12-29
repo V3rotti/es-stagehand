@@ -1,4 +1,5 @@
 import { ID, PLAYER_VIEW, exalted, setting, t } from "./constants.mjs";
+import { actorOf, isPartyActor } from "./stage.mjs";
 
 const SOCKET = `module.${ID}`;
 const MESSAGE_SOURCE = "es-stagehand-discord";
@@ -9,7 +10,6 @@ const HOLD_MS = 400;
  * tab in the background down to once a minute.
  */
 const STALE_MS = 75_000;
-const RESTING = /(^|[-_ ])(neutral|normal)$/i;
 
 /** Discord users seen in the voice channel: id => name. Only filled for the GM. */
 const seen = new Map();
@@ -76,8 +76,19 @@ export function applySpeaking(view) {
   for ( const element of view.querySelectorAll(".es-pv-character[data-id]") ) {
     const active = speaking.has(element.dataset.id);
     element.classList.toggle("esh-speaking", active);
+    if ( active ) element.style.setProperty("--esh-speaking-color", playerColor(element.dataset.id));
+    else element.style.removeProperty("--esh-speaking-color");
     swapPose(element, active);
   }
+}
+
+/** The color of the Foundry user who plays the character, or the color from the settings. */
+function playerColor(characterId) {
+  const actor = actorOf(characterId);
+  // The assigned character counts first: a player can also own companions and other people's sheets.
+  const player = actor && (game.users.find(user => !user.isGM && user.character?.id === actor.id)
+    ?? game.users.find(user => !user.isGM && actor.testUserPermission(user, "OWNER")));
+  return String(player?.color ?? setting("speakingColor"));
 }
 
 /** Show the speaking artwork on this client only, so that talking never writes to the world. */
@@ -99,9 +110,7 @@ function swapPose(element, active) {
   const target = findSpeakingPose(poses, setting("speakingPose"));
   if ( !target ) return;
 
-  // An emotion that somebody chose on purpose stays visible while the character talks.
-  const current = poses.find(pose => pose.src === image.src);
-  if ( current && !RESTING.test(current.key) ) return;
+  // A chosen emotion comes back as soon as the character stops talking.
   image.dataset.eshRestingSrc = image.src;
   image.src = target.src;
   image.dataset.eshSpeakingSrc = image.src;
@@ -141,7 +150,7 @@ export class SpeakerConfig extends foundry.applications.api.ApplicationV2 {
     const speakers = setting("speakers");
     const users = new Map([...Object.keys(speakers).map(id => [id, seen.get(id) ?? id]), ...seen]);
     const characters = (exalted()?.characters.getAll() ?? [])
-      .map(({ id, name }) => ({ id, name }))
+      .map(({ id, name }) => ({ id, name, isPlayed: isPartyActor(actorOf(id)) }))
       .sort((a, b) => a.name.localeCompare(b.name, game.i18n.lang));
 
     const content = document.createElement("div");
@@ -182,7 +191,8 @@ export class SpeakerConfig extends foundry.applications.api.ApplicationV2 {
     const select = document.createElement("select");
     select.name = "character";
     select.append(new Option(t("Speakers.None"), ""));
-    for ( const character of characters ) {
+    // A link to another character from an earlier version stays listed, so that saving does not drop it.
+    for ( const character of characters.filter(c => c.isPlayed || c.id === characterId) ) {
       select.append(new Option(character.name, character.id, false, character.id === characterId));
     }
     fields.append(user, select);

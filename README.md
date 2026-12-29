@@ -53,7 +53,7 @@ You choose whether this applies to player characters, to all characters with a l
 
 #### Speaking highlight
 
-A character glows while their player talks on Discord. A character with a pose named `Speaking` can also switch to it while talking. This needs a [one-time setup](#discord-speaking-highlight) by the GM. Players install nothing.
+A character glows softly in their player's Foundry color while that player talks on Discord. A character with a pose named `Speaking` also switches to it while talking, and returns to the chosen emotion afterwards. This needs a [one-time setup](#discord-speaking-highlight) by the GM. Players install nothing.
 
 #### Shop button
 
@@ -123,7 +123,7 @@ Everything except the speaking highlight works right away. For that one, follow 
 | Shop button on characters | On | Everyone |
 | Condition symbols | Player characters only | Everyone |
 | Highlight speaking characters | On | Everyone |
-| Highlight color | Gold | Everyone |
+| Fallback highlight color, for characters without a player | Gold | Everyone |
 | Speaking pose | `speaking` | Everyone |
 | Link Players | | GM only |
 
@@ -162,14 +162,14 @@ The extension works with Foundry on The Forge and on `http://localhost`. For any
 
 1. Reload Foundry. The browser asks once whether the site may access your local network. Allow it, because that is how the overlay reaches the Discord app.
 2. Open Foundry's settings, find **Stagehand for Exalted Scenes** and choose **Link Players**.
-3. Pick a character for each person in the voice channel and save. Someone who is not there yet can be added with their Discord user ID, or later.
+3. Pick a character for each person in the voice channel and save. Only characters whose linked actor belongs to a player are listed. Someone who is not there yet can be added with their Discord user ID, or later.
 4. Show a scene with your character and talk. The character should glow.
 
 Before a session you only need Discord and Foundry open. The overlay loads out of sight inside your Foundry tab.
 
 ### Optional: a speaking pose
 
-Add a pose named `Speaking` to a character in Exalted Scenes. It replaces the neutral pose while the player talks. Poses such as Furious stay as they are. You can choose another name in the settings.
+Add a pose named `Speaking` to a character in Exalted Scenes. It replaces the current pose or emotion while the player talks, and that one comes back afterwards. You can choose another name in the settings.
 
 ### Changing the channel and updating
 
