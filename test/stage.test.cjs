@@ -107,6 +107,47 @@ window.Hooks={once:(n,f)=>(hooks[n]??=[]).push(f),on:(n,f)=>(hooks[n]??=[]).push
   await page.waitForFunction(() => getComputedStyle(document.querySelector("[data-id=npc]")).display === "none");
   await page.evaluate(() => { game.user.isGM = true; document.querySelector(".es-pv-cast").remove(); });
 
+  // The last change to a portrait is saved after a moment.
+  await page.waitForTimeout(400);
+
+  // Sidebar: covered characters move aside on this screen, and the saved places stay as they are.
+  await page.evaluate(src => {
+    document.body.insertAdjacentHTML("beforeend", "<div id=sidebar style='position:fixed;right:0;top:0;width:300px;height:100%;z-index:99'></div>");
+    const hero = (id, x) => `<div class="es-pv-character es-pv-character--hero" data-id="${id}" style="position:absolute;--char-x:${x}%;--char-scale:.3"><div class=es-pv-hero-visual><img class=es-pv-hero-sprite src="${src}"></div><button>b</button></div>`;
+    document.querySelector(".es-player-view").insertAdjacentHTML("beforeend", `<div class=es-pv-cast data-preset=top-center>${hero("s1", 30)}${hero("s2", 80)}${hero("s3", 90)}<div class=es-pv-character data-id=npc><div class=es-pv-portrait></div></div></div>`);
+    store.portraits = { scene1: { npc: { x: 95, y: 50 } } };
+  }, px("red"));
+  await page.evaluate(async () => (await import("/scripts/portraits.mjs")).loadPlacements());
+  const side = async id => { const b = await page.locator(`.es-pv-cast [data-id=${id}]`).boundingBox(); return { center: Math.round(b.x + b.width / 2), right: Math.round(b.x + b.width), width: b.width }; };
+  await page.waitForFunction(() => document.querySelector("[data-id=s3]").getBoundingClientRect().right < 1301);
+  const [s1, s2, s3] = [await side("s1"), await side("s2"), await side("s3")];
+  assert.equal(s1.center, 480, "characters with enough room stay");
+  assert(Math.abs(s3.right - 1300) <= 1, JSON.stringify(s3));
+  assert(Math.abs(s3.center - s2.center - s2.width * 0.6) <= 2, "neighbors make room");
+  assert((await side("npc")).right <= 1300, "placed portraits too");
+  // Exalted Scenes adds the way of the pointer to the saved place.
+  await page.evaluate(() => {
+    const element = document.querySelector("[data-id=s3]");
+    element.addEventListener("pointerdown", down => {
+      const start = parseFloat(element.style.getPropertyValue("--char-x"));
+      element.onpointermove = move => element.style.setProperty("--char-x", `${start + (move.clientX - down.clientX) / 16}%`);
+      element.setPointerCapture(down.pointerId);
+      element.onpointerup = () => element.onpointermove = null;
+    });
+  });
+  await page.mouse.move(s3.center, 890);
+  await page.mouse.down();
+  await page.mouse.move(s3.center - 160, 890, { steps: 4 });
+  await page.mouse.up();
+  assert(Math.abs((await side("s3")).center - s3.center + 160) <= 1, "a moved character follows the pointer at once");
+  await page.evaluate(() => { document.querySelector("[data-id=s3]").style.setProperty("--char-x", "90%"); document.querySelector("#sidebar").style.width = "40px"; });
+  await page.waitForFunction(() => Math.abs(document.querySelector("[data-id=s3]").getBoundingClientRect().x + document.querySelector("[data-id=s3]").offsetWidth / 2 - 1440) < 2);
+  assert.equal((await side("s2")).center, 1280, "everybody returns when the sidebar closes");
+  await page.evaluate(() => { document.querySelector("#sidebar").style.width = "300px"; store.avoidSidebar = false; });
+  await page.waitForTimeout(100);
+  assert.equal((await side("s3")).center, 1440, "the setting turns it off");
+  await page.evaluate(() => { document.querySelector(".es-pv-cast").remove(); document.querySelector("#sidebar").remove(); });
+
   const talk = speaking => page.evaluate(s => window.postMessage({ source: "es-stagehand-discord", users: [{ id: "111", name: "Tony", speaking: s }] }, location.origin), speaking);
   const src = () => page.locator("[data-id=mada] img").getAttribute("src");
   await talk(true);

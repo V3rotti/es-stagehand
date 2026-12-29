@@ -13,7 +13,7 @@ It is made for theater of the mind games that use Exalted Scenes as their main v
 | Feature | What it does | Where you find it |
 | --- | --- | --- |
 | [Movable portraits](#portraits-and-sprites) | Drag, resize and hide NPC portraits | On the portrait |
-| [Sprite fixes](#portraits-and-sprites) | Clickable area and buttons stay at the sprite | Automatic |
+| [Sprite fixes](#portraits-and-sprites) | Clickable area and buttons stay at the sprite, and the sidebar covers nobody | Automatic |
 | [Condition symbols](#condition-symbols) | Shows poisoned, frightened and more above the head | Automatic |
 | [Speaking highlight](#speaking-highlight) | Characters glow while their player talks on Discord | Automatic after setup |
 | [Shop button](#shop-button) | Opens a merchant's Stockpile shop | On the character |
@@ -38,6 +38,8 @@ It is made for theater of the mind games that use Exalted Scenes as their main v
 - **Reset:** one button puts a portrait back to its usual place and size.
 - The placement is saved for each scene, and players see the changes live.
 - Half-body sprites stay at the bottom of the stage. Their clickable area follows the size of the sprite, and their drag, scale and flip buttons sit under the character instead of in the top left corner.
+
+While the sidebar would cover characters, they move aside and return to their place when it closes. Every screen does this for its own sidebar, so the saved places stay the same.
 
 In the Free composition layout, Exalted Scenes keeps its own controls and Stagehand only adds the hide button.
 
@@ -115,6 +117,7 @@ Everything except the speaking highlight works right away. For that one, follow 
 | Setting | Default | Applies to |
 | --- | --- | --- |
 | Keep control buttons at the character | On | This browser |
+| Keep characters clear of the sidebar | On | This browser |
 | Fit the character area to the sprite | On | Everyone |
 | Portrait size | 2.4 | Everyone |
 | Shop button on characters | On | Everyone |
