@@ -65,6 +65,32 @@ window.Hooks={once:(n,f)=>(hooks[n]??=[]).push(f),on:(n,f)=>(hooks[n]??=[]).push
   await tool("Battle").waitFor();
   const middle = async id => { const b = await page.locator(`[data-id=${id}]`).boundingBox(); return b && Math.round(b.x + b.width / 2); };
 
+  // Prepared scenes: a button in the scene list of Exalted Scenes, which shows them instead of the folders.
+  const dock = () => page.evaluate(() => {
+    const tab = document.querySelector("#tab");
+    tab.querySelector(":scope > section:not(.esh-panel)")?.remove();
+    const section = document.createElement("section");
+    section.innerHTML = "<input data-search=scene><div class=es-gm-live-dock__folder-nav><button data-action=navigate-scene-folder>Root</button></div><div class=es-gm-live-dock__folder-grid>folders</div><div class=es-gm-live-dock__scene-list>none</div>";
+    tab.prepend(section);
+  });
+  await page.evaluate("Object.assign(scenes[0], { preparation: {}, cast: [] }); scenes[1].tags = ['dark']");
+  await dock();
+  const toggle = page.locator(".esh-prepared-toggle");
+  assert.equal((await toggle.innerText()).trim(), "ES-STAGEHAND.Prepared.Title (1)");
+  await toggle.click();
+  assert.equal(await page.locator(".esh-prepared article").count(), 1);
+  assert(!(await page.locator(".es-gm-live-dock__folder-grid").isVisible()));
+  assert.equal(await page.locator(".esh-prepared [data-action=broadcast-scene]").getAttribute("data-scene-id"), "day");
+  await dock();
+  await page.locator(".esh-prepared article").waitFor();
+  await page.locator("input[data-search=scene]").fill("nothing like that");
+  await page.locator(".esh-prepared article").waitFor({ state: "detached" });
+  await page.locator("input[data-search=scene]").fill("");
+  await page.locator("[data-action=navigate-scene-folder]").click();
+  assert.equal(await page.locator(".esh-prepared").count(), 0);
+  assert(await page.locator(".es-gm-live-dock__folder-grid").isVisible());
+  await page.evaluate("delete scenes[0].preparation; delete scenes[1].tags; document.querySelector('#tab > section:not(.esh-panel)').remove()");
+
   // Party: absent characters disappear and the rest close the gap.
   await page.evaluate("answer = ['b', 'c']");
   await tool("Party").click();

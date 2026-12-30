@@ -18,6 +18,7 @@ It is made for theater of the mind games that use Exalted Scenes as their main v
 | [Speaking highlight](#speaking-highlight) | Characters glow while their player talks on Discord | Automatic after setup |
 | [Shop button](#shop-button) | Opens a merchant's Stockpile shop | On the character |
 | [Who's here tonight](#whos-here-tonight) | Leaves out absent characters in every scene and adds missing ones | Sidebar |
+| [Prepared scenes](#prepared-scenes) | Lists the scenes prepared in the Directing Desk, without going through folders | Sidebar, scene list |
 | [Atmosphere](#atmosphere) | Edits the atmosphere of the live scene | Sidebar |
 | [Alternate picture](#alternate-picture) | Switches to a second picture, such as the same place at night | Sidebar and scene editor |
 | [To battle](#to-battle) | Goes to the battlemap and back to the scene | Sidebar |
@@ -66,6 +67,10 @@ A character whose linked actor is the merchant of a [Stockpile](https://foundryv
 Untick absent characters once, and they are left out of every scene. The remaining half-body sprites spread out to close the gaps. One button ticks the players who are online.
 
 If someone who is here tonight is missing from the live scene, **Add the party to this scene** brings them in. New half-body sprites take the size of the others and their usual place, or a free spot beside them. The button is not there in a preview, because Exalted Scenes does not allow changes to it.
+
+#### Prepared scenes
+
+The **Prepared** button beside **Root** in the scene list shows every scene that is prepared in the Directing Desk, whatever folder it is in. Preview or play it from there. The search field filters the list by name, tag or folder. **Root** brings the folders back.
 
 #### Atmosphere
 
