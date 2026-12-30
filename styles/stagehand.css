@@ -297,6 +297,13 @@ button.esh-point { pointer-events: auto; cursor: pointer; }
   button { flex: 0 0 32px; width: 32px; }
 }
 
+/* Prepared scenes in the scene list of Exalted Scenes */
+.esh-prepared-toggle.active { border-color: #f4c95d; color: #f4c95d; }
+
+.esh-show-prepared > :is(.es-gm-live-dock__folder-grid, .es-gm-live-dock__scene-list:not(.esh-prepared)) {
+  display: none;
+}
+
 /* Dialogs */
 .esh-check { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
 .esh-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }

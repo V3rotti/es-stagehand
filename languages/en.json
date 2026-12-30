@@ -96,6 +96,13 @@
       "Text": "Where the fight happens (shown to the players)",
       "TextPlaceholder": "One or two short sentences"
     },
+    "Prepared": {
+      "Title": "Prepared",
+      "None": "No prepared scenes found.",
+      "Cast": "{count} Cast",
+      "Preview": "Preview",
+      "Play": "Play"
+    },
     "Panel": {
       "Title": "Stagehand",
       "Party": "Who's here tonight",
